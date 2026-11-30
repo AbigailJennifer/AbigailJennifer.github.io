@@ -382,7 +382,7 @@ O   0.000000   0.000000  -1.700000
 {id:"Relativistic Effects",img:"images/blog/relativistic.png",date:"2026-11-21",
  title:"Relativistic Effects: A Guide to Treating Fast Electrons in Heavy Atoms",
  sub:"Why electrons in heavy atoms behave differently, how scalar and spin-orbit effects are separated, and which Hamiltonians, keywords and basis sets to use in quantum softwares",
- tags:["computational-chemistry","orca","nwchem","gaussian","openmolcas","actinides","DFT","Energetics","Periodic-trends"],toc:true,
+ tags:["computational-chemistry","orca","nwchem","gaussian","openmolcas","actinides","dft","multireference","periodic-trends","oxidation-states"],toc:true,
  body:
  '<p>As the atomic number increases, a quantum effect sets in, called the relativistic effect. This has implications that drive the chemistry of such elements. When running quantum calculations of systems containing atoms with significant relativistic effects, it is important to incorporate the effect for an accurate description of the system. This is an introductory post on relativistic effects with a compilation of how some software handles this effect.</p>'+
 
