@@ -379,16 +379,201 @@ O   0.000000   0.000000  -1.700000
  '</ul>'+
  '<p style="color:var(--muted,#6b7280);font-style:italic">Note: the orbital counts and input syntax are illustrative. Check them against your SCF output and the manual of your program version before running calculations.</p>'},
 
-{id:"Relativistic Effects",img:"images/blog/xray.svg",date:"2026-11-21",
- title:"Relativistic Effects",
- sub:"Coming soon",
- tags:["xas","xes","multireference","l-edge","spectroscopy"],toc:true,
- body:'<p class="ph">Placeholder text. Replace it with your own writing when you are ready.</p>'+
- '<h2>Absorption</h2><p>In X-ray absorption, a photon lifts a core electron into an empty orbital and leaves a core hole behind. The energy of the absorbed photon tells us how far that electron moved and what the empty orbitals around the metal look like.</p>'+
- '<h2>Emission</h2><p>In X-ray emission, an electron from a higher occupied level falls into the core hole and a photon leaves. For valence-to-core emission, the electrons that fall are those involved in bonding to the donor atoms of the ligands.</p>'+
- '<h3>Small complexes as test cases</h3><p>Tetrahalide and hexaaqua complexes keep the focus on the metal and its bonded donor atoms, which makes the link between spectrum and bonding easier to read.</p>'+
- '<h2>Why several configurations</h2><p>Near a heavy metal, spin-orbit coupling is large and core-excited states mix several electron configurations. A single-determinant picture misses this, so a multiconfigurational wavefunction is used and the spectrum is built from the computed states and their intensities.</p>'+
- '<p class="ph">Add figures, references and a closing thought here.</p>'},
+{id:"Relativistic Effects",img:"images/blog/relativistic.png",date:"2026-11-21",
+ title:"Relativistic Effects: A Guide to Treating Fast Electrons in Heavy Atoms",
+ sub:"Why electrons in heavy atoms behave differently, how scalar and spin-orbit effects are separated, and which Hamiltonians, keywords and basis sets to use in quantum softwares",
+ tags:["computational-chemistry","orca","nwchem","gaussian","openmolcas","actinides","DFT","Energetics","Periodic-trends"],toc:true,
+ body:
+ '<p>As the atomic number increases, a quantum effect sets in, called the relativistic effect. This has implications that drive the chemistry of such elements. When running quantum calculations of systems containing atoms with significant relativistic effects, it is important to incorporate the effect for an accurate description of the system. This is an introductory post on relativistic effects with a compilation of how some software handles this effect.</p>'+
+
+ '<h2>1. Relevance of relativistic effects in chemistry</h2>'+
+ '<p>In light atoms, the electronic velocities are small relative to the speed of light, and the non-relativistic Schrödinger equation provides an adequate description. In heavy atoms, this approximation fails. The mean velocity of a 1s electron is approximately Z atomic units, and with c ≈ 137 a.u. the 1s electron of gold (Z = 79) attains roughly 0.58c. The resulting effects are of direct chemical significance:</p>'+
+ '<ul>'+
+ '<li>The colour of gold arises from relativistic contraction and stabilisation of the 6s orbital, together with expansion and destabilisation of the 5d shell, which shifts the 5d→6s absorption into the visible region.</li>'+
+ '<li>The liquid state of mercury at room temperature is attributed to its contracted 6s² shell, which results in weak metal-metal bonding.</li>'+
+ '<li>Relativistic effects on Pb contribute substantially to the cell voltage of the lead-acid battery.</li>'+
+ '<li>Spin-orbit coupling (SOC) splits electronic states, governs phosphorescence and intersystem crossing, and determines the magnetic properties of lanthanide and actinide complexes.</li>'+
+ '</ul>'+
+ '<p>Relativistic effects may be classified into three groups:</p>'+
+ '<ol>'+
+ '<li><b>Scalar (spin-free) effects:</b> orbital contraction of s and p shells and expansion of d and f shells (the direct and indirect effects).</li>'+
+ '<li><b>Spin-orbit effects:</b> splitting of l &gt; 0 shells into j = l ± 1/2 levels.</li>'+
+ '<li><b>Spin-spin and Breit (magnetic) effects:</b> small, mainly relevant for very heavy or highly accurate work.</li>'+
+ '</ol>'+
+
+ '<h2>2. The Dirac equation and its terms</h2>'+
+ '<p>The starting point is the one-electron Dirac equation in an external potential V (atomic units):</p>'+
+ CB(`[ c (α·p) + β m c² + V ] ψ = E ψ`,'Equation: one-electron Dirac equation')+
+ TB(['Symbol','Meaning'],[
+ ['<code>c</code>','speed of light (≈ 137.036 a.u.)'],
+ ['<code>p = −i∇</code>','momentum operator'],
+ ['<code>m</code>','electron rest mass (= 1 a.u.)'],
+ ['<code>V</code>','potential, e.g. the nuclear attraction −Z/r'],
+ ['<code>α</code>','4×4 matrix built from the Pauli matrices σ: α = [[0, σ],[σ, 0]]'],
+ ['<code>β</code>','4×4 matrix: β = [[I, 0],[0, −I]]'],
+ ['<code>ψ</code>','four-component wavefunction (a spinor)']],true)+
+ '<p>The wavefunction splits into a large component ψᴸ and a small component ψˢ (each with two spin components):</p>'+
+ CB(`ψ = ( ψᴸ , ψˢ )`,'Equation: large and small components')+
+ CB(`ψˢ = [ c (σ·p) / (2mc² + E − V) ] ψᴸ`,'Equation: small component')+
+ '<p>The solutions come in two branches: positive-energy states (electrons, starting at +mc²) and negative-energy states (positrons, below −mc²). Variational calculations must avoid collapse into the negative-energy continuum, which is why basis sets need kinetic balance between large and small components.</p>'+
+ '<p>For many-electron systems, one writes the Dirac-Coulomb Hamiltonian:</p>'+
+ CB(`H = Σᵢ [ c αᵢ·pᵢ + (β−1) m c² + Vnuc(i) ] + Σᵢ<ⱼ 1/rᵢⱼ`,'Equation: Dirac-Coulomb Hamiltonian')+
+ '<p>The two-electron term is still non-relativistic Coulomb repulsion. Improvements add the Gaunt (magnetic) interaction and the full Breit interaction (Gaunt plus retardation).</p>'+
+
+ '<h3>Eliminating the small component</h3>'+
+ '<p>If the small component is eliminated and the result expanded in 1/c², one obtains the Breit-Pauli Hamiltonian, whose three leading corrections are named and easy to interpret:</p>'+
+ CB(`H_MV = −p⁴ / (8 c²)                      mass–velocity
+H_D  = (π / 2c²) Z δ(r)                  Darwin (for a point nucleus)
+H_SO = (1 / 2c²) (1/r)(dV/dr) L·S        spin–orbit`,'Equation: Breit-Pauli terms')+
+ '<ul>'+
+ '<li><b>Mass-velocity</b> accounts for the increase of electron mass at high speed. It lowers the energy of orbitals with density near the nucleus (s, p).</li>'+
+ '<li><b>Darwin</b> accounts for the electron’s zitterbewegung smearing; it raises the energy of s-electrons and partly cancels mass-velocity.</li>'+
+ '<li><b>Spin-orbit</b> couples the orbital angular momentum L to the spin S. It is the only one of the three that is not a scalar operator; the first two together make up the scalar relativistic part.</li>'+
+ '</ul>'+
+ '<p>The Breit-Pauli Hamiltonian is valid only for light atoms, being singular and non-variational. For heavier elements, exact two-component transformations are employed (see below).</p>'+
+
+ '<h2>3. The two methods</h2>'+
+ '<h3>3.1 Four-component (4c) methods</h3>'+
+ '<p>These solve the Dirac-Coulomb (or Dirac-Coulomb-Gaunt/Breit) equations directly, with no approximation to the one-electron operator and spin-orbit included automatically. Hartree-Fock (HF), DFT, MP2, CC and CI are available in some codes.</p>'+
+ '<ul>'+
+ '<li><b>Pros:</b> most rigorous; no picture-change error; ideal for benchmarks, actinides, and properties near the nucleus.</li>'+
+ '<li><b>Cons:</b> about 5-50× the cost of non-relativistic calculations, mainly from the (SS|SS) two-electron integrals, which are commonly approximated by a point-charge correction. Complex-valued or quaternion algebra is required.</li>'+
+ '</ul>'+
+ '<h3>3.2 Two-component (2c) methods</h3>'+
+ '<p>These decouple the electrons from the positrons (by transformation or by regularisation), leaving a 2-component equation of the size of a non-relativistic problem. The main flavours are:</p>'+
+ '<ul>'+
+ '<li><b>ZORA</b> (Zeroth-Order Regular Approximation) and its infinite-order cousin <b>IORA</b>;</li>'+
+ '<li><b>DKH</b> (Douglas-Kroll-Hess), usually truncated at second order (DKH2), sometimes to DKH3/4;</li>'+
+ '<li><b>X2C</b> (exact two-component), which numerically reproduces the 4c one-electron spectrum;</li>'+
+ '<li><b>Pauli-like / Breit-Pauli</b>, used only perturbatively.</li>'+
+ '</ul>'+
+ '<p>Each can be used in two ways:</p>'+
+ '<ul>'+
+ '<li><b>Scalar (spin-free):</b> keeps the mass–velocity and Darwin-type terms and drops spin-orbit coupling, so real arithmetic and ordinary spin orbitals can be used at a cost close to a non-relativistic calculation. Typical uses are geometries, thermochemistry and spectroscopy of main-group and 3d/4d systems.</li>'+
+ '<li><b>Spin-orbit:</b> keeps the full two-component Hamiltonian, which gives j-dependent spinors, complex orbitals and Kramers symmetry. Examples are SO-ZORA (the spin–orbit form of ZORA, introduced by van Lenthe, Snijders and Baerends in 1996 and available in ADF), X2C with spin–orbit terms (X2C-SO) and DKH with spin–orbit operators (such as SO-DKH1 with mean-field two-electron terms). Typical uses are 5d/6d/4f/5f systems, the heavy p-block, phosphorescence, g-tensors and zero-field splitting.</li>'+
+ '</ul>'+
+ '<p>Spin-orbit operators often use the SOMF (spin–orbit mean-field) or AMFI (atomic mean-field integrals) approximation to avoid the expensive two-electron SOC integrals.</p>'+
+
+ '<h2>4. Software, methods and keywords</h2>'+
+ '<p>The following table summarises the relativistic capabilities of each package. Keyword syntax varies between program versions, and the manual of the version in use should be checked.</p>'+
+ TB(['Package','Type of relativistic treatment'],[
+ ['DIRAC','Full four-component (DC, Gaunt, Breit), plus X2C 2c'],
+ ['ADF / AMS','Two-component ZORA (scalar &amp; SO), X2C'],
+ ['NWChem','ZORA and DKH (scalar; limited SO), ECPs with SO'],
+ ['PySCF','X2C (scalar and spinor), 4c Dirac-Hartree-Fock, ECPs'],
+ ['OpenMolcas','DKH / X2C scalar; SO via AMFI and RASSI; AIMP/ECP'],
+ ['ORCA','ZORA, DKH, X2C (scalar), SOC via SOMF in many modules, ECPs'],
+ ['Gaussian','DKH2 (scalar), ECPs']],true)+
+
+ '<h3>4.1 DIRAC (four-component)</h3>'+
+ '<p>The reference code for molecular 4c calculations. Input is divided into <code>**</code> modules.</p>'+
+ CB(`**DIRAC
+.WAVE FUNCTION
+**HAMILTONIAN
+.GAUNT            # add Gaunt interaction (default is Dirac–Coulomb)
+.SPINFREE         # spin-free Dirac Hamiltonian (Dyall); omit for SO
+.X2C              # switch to two-component X2C
+**WAVE FUNCTION
+.SCF`,'DIRAC input')+
+ '<p>Correlated methods (<code>.MP2</code>, <code>.CCSD</code>, <code>.FSCC</code>, <code>.KR CI</code>) and many properties are available. Default behaviour approximates the (SS|SS) integrals with a classical correction.</p>'+
+
+ '<h3>4.2 AMS-ADF (two-component ZORA)</h3>'+
+ '<p>ZORA is native to ADF and the all-electron Slater-type basis sets (e.g. TZ2P) are designed for it.</p>'+
+ CB(`Relativity
+  Level Scalar          # or Spin-Orbit, or None
+  Formalism ZORA        # or X2C, RA-X2C, or Pauli
+End`,'AMS/ADF input')+
+ '<p><code>Level Spin-Orbit</code> yields a full SO-ZORA SCF in which the SOC is included variationally. Because SO-ZORA is built in, ADF is especially popular for heavy-element NMR, EPR and spectroscopy.</p>'+
+
+ '<h3>4.3 NWChem</h3>'+
+ '<p>NWChem includes ZORA and Douglas–Kroll in the <code>relativistic</code> block, with spin-orbit available through ECP and (in DFT) the ZORA spin-orbit option.</p>'+
+ CB(`relativistic
+  zora on              # scalar ZORA (also: zora:so for spin-orbit in DFT)
+end`,'NWChem input (ZORA)')+
+ CB(`relativistic
+  douglas-kroll on     # DKH2; different orders by sub-keyword
+end`,'NWChem input (Douglas-Kroll)')+
+ '<p>For core-electron replacement use <code>ecp</code> / <code>so</code> keywords in the basis or ecp blocks.</p>'+
+
+ '<h3>4.4 PySCF</h3>'+
+ '<p>PySCF is a Python-based package that permits rapid testing of relativistic methods.</p>'+
+ CB(`from pyscf import gto, scf
+mol = gto.M(atom='Au 0 0 0; H 0 0 1.52', basis='unc-ano-rcc-dk', verbose=0)
+mf = scf.RHF(mol).x2c()      # spin-free X2C1e (scalar, equals .sfx2c1e())
+mf = scf.X2C(mol)            # spinor X2C including spin-orbit
+mf = scf.DHF(mol)            # four-component Dirac–Hartree–Fock
+mf.with_gaunt = True         # optionally add Gaunt (also .with_breit)
+mol.ecp = 'def2-svp'         # ECP route instead`,'PySCF script')+
+ '<p>One-electron SO integrals are available via <code>mol.intor(\'int1e_pnucxp\')</code>, and external packages add SOMF and SO-state interaction.</p>'+
+
+ '<h3>4.5 OpenMolcas</h3>'+
+ '<p>OpenMolcas treats scalar relativity in the Hamiltonian and SOC in a state-interaction step.</p>'+
+ CB(`&GATEWAY
+  Basis set = ANO-RCC-VTZP
+  Douglas-Kroll           # DKH2 scalar (or RX2C for X2C)
+  AMFI                    # atomic mean-field SO integrals
+&SEWARD
+&RASSCF ... 
+&RASSI
+  SPINORBIT
+  SOCoupling
+  1E-08                   # lower to 1E-05 in case of loop to construct a SO Hamiltonian 
+  EJOB                    # use CASPT2 energies in the SO matrix`,'OpenMolcas input')+
+ '<p>The workflow is: do a spin-free (scalar-relativistic) CASSCF/CASPT2 for several states, then diagonalise the SO Hamiltonian in that state basis (SO-RASSI). AIMP model potentials are also supported.</p>'+
+
+ '<h3>4.6 ORCA</h3>'+
+ '<p>Relativity is switched on from the simple input line. Use matching basis sets.</p>'+
+ CB(`! ZORA ZORA-def2-TZVP          # scalar ZORA
+! DKH2 DKH-def2-TZVP           # or ! X2C x2c-TZVPall
+%rel
+  FiniteNuc true               # finite nucleus model
+  PictureChange true           # apply picture-change to properties
+end`,'ORCA input')+
+ '<p>SOC is handled in modules rather than a global SO-SCF, for example <code>%casscf ... DoSOC true</code>, <code>%tddft DoSOC true</code> (SOMF) and <code>%eprnmr</code> for g-tensors. For def2 sets, ECPs (<code>def2-ECP</code>) are applied automatically from Rb onward.</p>'+
+
+ '<h3>4.7 Gaussian</h3>'+
+ '<p>Gaussian offers a more limited, scalar-only relativistic route plus a broad ECP library.</p>'+
+ CB(`#p B3LYP/Gen Integral=DKH      # second-order scalar Douglas–Kroll–Hess
+#p B3LYP/GenECP                # mix all-electron and ECP atoms
+#p B3LYP/LANL2DZ               # or SDD, CEP-31G; Pseudo=Read for custom ECPs`,'Gaussian input')+
+ '<p>With <code>DKH</code> you must use relativistically contracted basis sets, otherwise errors cancel unpredictably. Gaussian has no routine two-component SO-SCF; SOC is usually handled through SO-ECPs or by other programs.</p>'+
+
+ '<h2>5. Variational (during SCF) versus perturbative (post-SCF) treatment</h2>'+
+ '<p>Relativistic effects may be introduced at two stages of the calculation:</p>'+
+ '<p><b>(a) During the SCF (variational, “self-consistent”).</b> The scalar relativistic operators (ZORA, DKH, X2C, or the full Dirac operator) are in the one-electron Hamiltonian from the first iteration. Orbitals relax in the contracted/expanded form, so s- and p-shells shrink and d- and f-shells expand self-consistently. Spin–orbit can likewise be in the SCF, as in SO-ZORA, X2C-SO or 4c-DHF, giving spinors with j-dependent radial shapes (p½ versus p₃/₂).</p>'+
+ '<p><b>(b) After the SCF (perturbative or state-interaction).</b> A non-relativistic (or scalar) wavefunction is computed first, and the relativistic operators are added afterwards:</p>'+
+ '<ul>'+
+ '<li>First-order perturbation theory with the mass–velocity and Darwin terms, or direct perturbation theory (DPT).</li>'+
+ '<li>Spin–orbit state interaction (SO-SI): spin-free states from CASSCF/CASPT2/MRCI/TDDFT are used to build and diagonalise an SO matrix (RASSI-SO, SO-TDDFT, SO-MRCI).</li>'+
+ '</ul>'+
+ '<p>The practical difference is orbital relaxation. In the variational route the orbitals respond to relativity, so the treatment stays reliable across the periodic table; the cost is that of a non-relativistic calculation for scalar effects and roughly 2 to 8 times more for spin-orbit, because of complex arithmetic. Typical effects are bond shortening of about 0.05-0.2 Å in 5d-6p compounds and changes in bond energies of tens of kJ/mol. The post-SCF route is a cheap extra step on an existing wavefunction but leaves the orbitals unrelaxed. It is adequate for light atoms (Z below about 36) and for fine-structure splittings, intersystem-crossing rates and zero-field splittings when SOC is small compared with the energy gaps; for heavy atoms (5d, 6p, 4f, 5f) the perturbation series converges poorly and SOC errors can be large, because SOC reshapes the orbitals.</p>'+
+ '<p>A rule of thumb: scalar relativity should be variational (it modifies the whole electronic structure, especially for Z &gt; 30), while SOC can often be post-SCF if it is a small perturbation (3d metals, light p-block, organic phosphorescence). For 5d/5f elements, strongly SO-split p-shells (Pb, Bi, At) or actinides, SOC must be included at the SCF level or at least in a multi-reference state-interaction scheme with enough states.</p>'+
+ '<p>A related technical issue is <b>picture change</b>: after transforming the Hamiltonian from 4c to 2c, property operators must be transformed too. Ignoring this yields large errors for properties that sample the nucleus (hyperfine couplings, NMR shielding, Mössbauer isomer shifts, electric field gradients).</p>'+
+
+ '<h2>6. ECPs versus other relativistic models</h2>'+
+ '<p>An effective core potential (ECP), also called a pseudopotential, replaces the chemically inert core electrons with a one-electron operator, and treats only the valence electrons explicitly. Relativistic effects are folded into the potential by fitting it to all-electron relativistic reference calculations (usually Dirac-Fock or Wood-Boring).</p>'+
+ '<p>The three approaches differ in which electrons are treated explicitly and in how relativity enters the calculation.</p>'+
+ '<ul>'+
+ '<li><b>ECPs</b> (for example LANL2DZ, SDD/Stuttgart, def2-ECP, CRENBL, SBKJC and AIMP model potentials) treat only the valence electrons, plus the semicore shells in small-core variants. Relativity is included implicitly through the fitted potential, which is scalar and may carry an optional SO-ECP term, so small valence-only basis sets suffice and the cost is lowest. The price is that core properties such as NMR parameters, electric field gradients, hyperfine couplings and Mössbauer shifts are not accessible, and that errors arise from the frozen core and the fitting procedure, with large-core ECPs less accurate and transferability not guaranteed.</li>'+
+ '<li><b>ZORA, DKH and X2C</b> are all-electron methods in which relativity enters explicitly through an approximate or exact transformed Hamiltonian. They require larger basis sets with core functions and relativistic contractions, cost moderately more, and give access to core properties provided picture-change is handled, but they are sensitive to the basis set and, for DKH, to low-order truncation errors.</li>'+
+ '<li><b>Four-component Dirac methods</b> (for example DIRAC, ReSpect and BERTHA) also treat all electrons and are exact within the Dirac–Coulomb(–Breit) model, but require very large kinetically balanced basis sets and are the most expensive, while likewise giving access to core properties.</li>'+
+ '</ul>'+
+ '<p>Two further considerations apply:</p>'+
+ '<ul>'+
+ '<li><b>Small-core versus large-core ECPs.</b> Small-core ECPs include the (n−1)s,p shells in the valence space and are far more reliable for transition metals and lanthanides; large-core ECPs (4f/5f-in-core, for Ln/An) are cheaper but notably less accurate.</li>'+
+ '<li><b>ECPs do not replace the need to think about SOC.</b> An ECP gives scalar relativity; SO effects need a dedicated SO-ECP term or a separate SO treatment.</li>'+
+ '</ul>'+
+
+ '<h2>7. Recommendations</h2>'+
+ '<ul>'+
+ '<li><b>Z &lt; 18:</b> relativity is usually negligible for energies, but SOC still matters for spectroscopy and ISC.</li>'+
+ '<li><b>3d metals and 4p/5p elements:</b> scalar DKH2 or ZORA (or X2C) with matching basis sets is essential for good thermochemistry. SOC is usually small and can be post-SCF.</li>'+
+ '<li><b>4d/5d metals and heavy p-block:</b> use all-electron scalar relativity or a small-core ECP; add SOC variationally or via a good multi-reference state-interaction scheme.</li>'+
+ '<li><b>Lanthanides and actinides:</b> multi-reference methods with scalar relativity and SO state interaction (OpenMolcas, ORCA) or SO-ZORA/4c (ADF, DIRAC).</li>'+
+ '<li><b>Properties at the nucleus:</b> use all-electron X2C or 4c with proper picture-change; avoid ECPs.</li>'+
+ '<li><b>Always match the basis set to the Hamiltonian:</b> do not combine a ZORA basis with DKH or the reverse, and never use a non-relativistic basis with a relativistic Hamiltonian without checking the effect.</li>'+
+ '</ul>'+
+ '<p>Relativistic methods are commonly available in almost all quantum chemistry packages, and these relativity-based keywords can convert a qualitatively incorrect description into a quantitatively useful one. It is always important to keep in mind the cost of such calculations based on the relativistic model used and the size of the system handled.</p>'},
    
 {id:"core-hole-to-spectrum",img:"images/blog/xray.svg",date:"2026-11-04",
  title:"From core hole to spectrum",
