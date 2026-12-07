@@ -1,5 +1,3 @@
-/* One banner shape for every post (cards, full post, 'more' row). Change it here only. */
-:root{--banner-ar:16/9}
 body{background-image:radial-gradient(circle,var(--line) 1.1px,transparent 1.5px);background-size:28px 28px}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:url(images/blog/doodles.svg) center/cover no-repeat;opacity:.15}
 :root[data-theme=dark] body::before{opacity:.22}
@@ -17,7 +15,7 @@ a.chip small{font-size:11px;opacity:.75;margin-left:4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:20px}
 .pcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .pcard:hover{transform:translateY(-3px);box-shadow:0 16px 32px -20px rgba(16,42,67,.55)}
-.pcard>img{display:block;width:100%;height:auto;aspect-ratio:var(--banner-ar);object-fit:cover;object-position:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.pcard>img{display:block;width:100%;height:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .pb{padding:16px 20px 20px;display:flex;flex-direction:column;flex:1}
 .pcard h3{font-size:21px;margin:6px 0 4px}.pcard h3 a{color:var(--ink);text-decoration:none}
 .pcard h3 a:after{content:"";position:absolute;inset:0;z-index:1}
@@ -43,7 +41,7 @@ a.chip small{font-size:11px;opacity:.75;margin-left:4px}
 #sidetab,#sideback{display:none}
 /* full post */
 .art{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.banner{display:block;width:100%;height:auto;aspect-ratio:var(--banner-ar);object-fit:cover;object-position:center;background:var(--bg);border-bottom:1px solid var(--line)}
+.banner{display:block;width:100%;height:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .ah,.abody,.afoot{padding-left:38px;padding-right:38px}
 .ah{padding-top:26px}.ah h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.02em;margin:8px 0 8px}
 .ah .psub{font-size:20px}.ah .tags{margin-top:16px}
@@ -56,7 +54,7 @@ a.chip small{font-size:11px;opacity:.75;margin-left:4px}
 .more{margin-top:34px}.more h2{font-size:26px;margin-bottom:14px}
 .mrow{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}.mrow::-webkit-scrollbar{display:none}
 .mcard{flex:1 0 min(270px,74%);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative}
-.mcard img{display:block;width:100%;height:auto;aspect-ratio:var(--banner-ar);object-fit:cover;object-position:center;border-bottom:1px solid var(--line)}
+.mcard img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
 .mcard div{padding:12px 16px 16px}.mcard h3{font-size:17px;margin:4px 0 0}.mcard h3 a{color:var(--ink);text-decoration:none}.mcard h3 a:after{content:"";position:absolute;inset:0}
 /* external blogs */
 .ext{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:18px;margin-top:14px}
@@ -97,3 +95,6 @@ a.chip small{font-size:11px;opacity:.75;margin-left:4px}
 .bl>main{min-width:0}
 .art,.abody{min-width:0;max-width:100%}
 .abody pre.code{max-width:100%}
+/* Relativistic Effects (21 Nov) banner only: match the height of the other banners
+   and show the whole image. Set the ratio to your other banners' width/height. */
+img[src$="relativistic.png"]{aspect-ratio:16/9;height:auto;object-fit:contain;object-position:center;background:var(--bg)}
