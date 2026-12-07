@@ -23,27 +23,80 @@
 @media(prefers-reduced-motion:reduce){.fvb.spin .flw{animation:none}}
 .fv p{margin:2px 0 0}
 #info .pop{width:min(430px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 200px);overflow-y:auto;overscroll-behavior:contain}
+
+/* ===== Landing page: formal hero (scoped to this page only) ===== */
+.hero.c{padding:64px 0 24px}
+.hero.c .wrap{max-width:860px;text-align:left}
+.intro{display:grid;grid-template-columns:200px 1fr;gap:44px;align-items:center}
+.hero.c .intro .photo{max-width:200px;margin:0}
+.intro .frame{border:1px solid var(--line);box-shadow:0 0 0 5px var(--card),0 0 0 6px var(--line)}
+.hero.c h1{font-size:clamp(36px,5vw,52px);font-weight:700;letter-spacing:-.015em}
+.hero.c .role{font:600 18px/1.4 var(--h);color:var(--teal);margin:10px 0 2px}
+.hero.c .affil{font:500 16px/1.5 var(--h);color:var(--mut);margin:0}
+.hero.c .research-tags{text-align:left;margin:16px 0 0;font:500 14px/1.6 var(--h)}
+.hero.c .research-tags{display:flex;flex-wrap:wrap;gap:4px 0}
+.hero.c .research-tags b{font-weight:500;white-space:nowrap}
+.hero.c .research-tags b:not(:last-child):after{content:"/";color:var(--line);padding:0 8px}
+.plinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font:600 14px var(--h)}
+.plinks a{display:inline-flex;align-items:center;gap:6px}
+.plinks a:after{content:"\2197";font-size:11px;opacity:.7}
+.plinks a.int:after{content:none}
+.hero.c .wr{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.hero.c .wr p,.hero.c .wr{text-align:left;hyphens:none}
+.hero.c .wr p{margin:0 0 1.1em}
+.hero.c .btns{justify-content:flex-start}
+@media(max-width:700px){
+ .intro{grid-template-columns:1fr;gap:22px;text-align:center}
+ .hero.c .intro .photo{margin:0 auto;max-width:160px}
+ .hero.c .research-tags{justify-content:center}
+ .plinks{justify-content:center}
+ .hero.c .wr{margin-top:30px;padding-top:24px}
+}
+
+/* rectangular portrait */
+.hero.c .intro .photo{aspect-ratio:4/5;max-width:210px}
+.hero.c .intro .frame{border-radius:8px;border:0;box-shadow:0 1px 2px rgba(16,42,67,.08),0 12px 32px -12px rgba(16,42,67,.28)}
+.hero.c .intro .frame img{object-position:50% 30%}
+/* header backdrop: tinted band, faint dot grid, f-orbital outline */
+.hero.c{position:relative;isolation:isolate}
+.hero.c:before{content:"";position:absolute;inset:0 0 auto 0;height:520px;z-index:-2;
+ background:radial-gradient(ellipse 70% 90% at 75% 0%,color-mix(in srgb,var(--glow) 14%,transparent),transparent 70%),
+ linear-gradient(180deg,var(--card),var(--bg))}
+.hero.c:after{content:"";position:absolute;inset:0 0 auto 0;height:520px;z-index:-1;
+ background-image:radial-gradient(color-mix(in srgb,var(--ink) 16%,transparent) 1px,transparent 1.3px);background-size:22px 22px;
+ -webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.forb{position:absolute;z-index:-1;top:-70px;right:max(-190px,calc(50% - 830px));width:560px;height:560px;color:var(--teal);opacity:.11;pointer-events:none}
+.forb .a{color:var(--amber)}
+@media(max-width:1100px){.forb{right:-260px;opacity:.08}}
+@media(max-width:700px){.hero.c .intro .photo{max-width:160px}.forb{display:none}.hero.c:before,.hero.c:after{height:640px}}
+.forb.lv{opacity:.2}.forb.ct{opacity:.16}
 </style></head>
 <body id="top"><div id="nav"></div>
 
-<header class="hero c"><div class="wrap">
-<div class="photo"><span class="orb"></span><span class="orb"></span><span class="orb o3"></span>
-<div class="frame">AJ<img id="pf" alt="Portrait of Abigail Jennifer"></div></div>
-<h1>Hi, I'm Abigail.</h1>
-<div class="role">ANRF - National Postdoctoral Fellow at IIT-Madras</div>
- <div class="research-tags">
-  f-Element Chemistry <span>|</span>
-  Electronic Structure Theory <span>|</span>
-  Computational Spectroscopy <span>|</span>
-  Quantum Memory Storage
+<header class="hero c"><svg class="forb" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke-width=".9"><ellipse cx="100" cy="56" rx="17" ry="40" stroke="currentColor" class="" transform="rotate(0 100 100)"/><ellipse cx="100" cy="56" rx="17" ry="40" stroke="currentColor" class="a" transform="rotate(60 100 100)"/><ellipse cx="100" cy="56" rx="17" ry="40" stroke="currentColor" class="" transform="rotate(120 100 100)"/><ellipse cx="100" cy="56" rx="17" ry="40" stroke="currentColor" class="a" transform="rotate(180 100 100)"/><ellipse cx="100" cy="56" rx="17" ry="40" stroke="currentColor" class="" transform="rotate(240 100 100)"/><ellipse cx="100" cy="56" rx="17" ry="40" stroke="currentColor" class="a" transform="rotate(300 100 100)"/><circle cx="100" cy="100" r="82" stroke="currentColor" stroke-dasharray="2 5"/></g></svg>
+<div class="wrap">
+<div class="intro">
+<div class="photo"><div class="frame">AJ<img id="pf" alt="Portrait of Abigail Jennifer"></div></div>
+<div>
+<h1>Abigail Jennifer</h1>
+<p class="role">ANRF National Postdoctoral Fellow</p>
+<p class="affil">Department of Chemistry, Indian Institute of Technology Madras</p>
+<div class="research-tags"><b>f-Element Chemistry</b><b>Electronic Structure Theory</b><b>Computational Spectroscopy</b><b>Spin Qubits</b></div>
+<div class="plinks">
+ <a class="int" href="publications.html">Publications</a>
+ <a href="https://scholar.google.com/citations?user=2FKmi5EAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
+ <a href="https://orcid.org/0000-0002-5809-1916" target="_blank" rel="noopener">ORCID</a>
+ <a href="https://www.researchgate.net/profile/Abigail-Jennifer-G" target="_blank" rel="noopener">ResearchGate</a>
+ <a class="int" href="#contact">Contact</a>
+</div>
+</div>
 </div>
 <div class="wr">
 <p>I am a computational chemist interested in the electronic structure of f-block elements and how their molecular environments shape their properties. These elements are difficult to describe, as strong relativistic effects and closely spaced states come together in ways that challenge our usual chemical intuition. I use quantum chemical calculations to understand their ground and excited states and their spectroscopic and magnetic properties, and I work towards better ways to model the features that govern this behaviour. This understanding directly guides the design of molecules for quantum technology, magnetic memory and nuclear waste management.</p>
-<p>Currently I'm an ANRF National Postdoctoral Fellow in the Department of Chemistry at the Indian Institute of Technology - Madras (IIT-Madras), working with Dr. Soumen Ghosh to understand the electronic structure of quantum states in lanthanides for magnetic memory and spin qubits. Building on these insights, I aim to guide the design of better building blocks for quantum technology. Previously, I was an Institute Postdoctoral Fellow at IIT-Madras, where I used theory to study X-ray absorption spectroscopy of heavy elements. I completed my Ph.D. at SRM Institute of Science and Technology under the supervision of Dr. E. Varathan, where my research spanned chelator design strategies and the electronic structure, relativistic effects, and periodic trends of actinides, with applications in nuclear waste management and the fundamental chemistry of these elements.</p>
+<p>I am currently an ANRF National Postdoctoral Fellow in the Department of Chemistry at the Indian Institute of Technology Madras, working with Dr. Soumen Ghosh to understand the electronic structure of quantum states in lanthanides for magnetic memory and spin qubits. Building on these insights, I aim to guide the design of better building blocks for quantum technology. Previously, I was an Institute Postdoctoral Fellow at IIT Madras, where I used theory to study X-ray absorption spectroscopy of heavy elements. I completed my Ph.D. at SRM Institute of Science and Technology under the supervision of Dr. E. Varathan, where my research spanned chelator design strategies and the electronic structure, relativistic effects, and periodic trends of actinides, with applications in nuclear waste management and the fundamental chemistry of these elements.</p>
 <p>Beyond research, I am committed to science communication and teaching. I came to research through science communication: when classrooms moved online during the pandemic, I documented the changes we wanted to keep, the normalcy we wanted back, and the innovations that came along. This also gave me a chance to engage with the education system itself, including ideas such as chemistry entrepreneurship. I have shared chemistry through pictures for Chemical & Engineering News (C&EN), taken part in outreach that brought science education to tribal student communities, and briefly taught full time as a guest lecturer at my alma mater.</p>
 <p>Outside of science, I love photography and blogging, and I try to connect both to the science I see or do every day. I also enjoy music and creative writing.</p>
 </div>
-<div class="btns"><a class="btn p" href="#contact">Get in touch</a></div>
 </div></header>
 
 <section class="s"><div class="wrap">
@@ -54,8 +107,8 @@
 </div></section>
 
 <section id="contact"><div class="wrap two">
-<div><h2>Let's talk</h2><p class="lead">Collaborations, questions about heavy-element chemistry, or teaching ideas are all welcome.</p>
-<p class="sm">CYB 216A, Electronic Structure Theory Lab, Department of Chemistry, IIT-Madras, Chennai 600 036, India</p>
+<div><h2>Contact</h2><p class="lead">Collaborations, questions about heavy-element chemistry, or teaching ideas are all welcome.</p>
+<p class="sm">CYB 216A, Electronic Structure Theory Lab, Department of Chemistry, IIT Madras, Chennai 600 036, India</p>
 <a href="mailto:abigailjennifer.g@gmail.com" style="font:700 clamp(18px,2.6vw,26px) var(--h);word-break:break-all">abigailjennifer.g@gmail.com</a>
 <div class="soc" id="soc"></div></div>
 <form class="fg" id="cf"><div><label for="n">Your name</label><input id="n" required></div><div><label for="e">Your email</label><input id="e" type="email" required></div><div><label for="s">Subject</label><input id="s"></div><div><label for="m">Message</label><textarea id="m" rows="5" required></textarea></div>
@@ -129,5 +182,4 @@ ib.onclick=()=>tog(!inf.classList.contains('open'));
 document.addEventListener('click',e=>{if(!inf.contains(e.target))tog(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tog(false)});
 </script>
-<script src="bg.js"></script>
 </body></html>
