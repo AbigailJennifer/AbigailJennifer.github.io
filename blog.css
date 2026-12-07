@@ -95,6 +95,6 @@ a.chip small{font-size:11px;opacity:.75;margin-left:4px}
 .bl>main{min-width:0}
 .art,.abody{min-width:0;max-width:100%}
 .abody pre.code{max-width:100%}
-/* Relativistic Effects (21 Nov) banner only: match the height of the other banners
-   and show the whole image. Set the ratio to your other banners' width/height. */
-img[src$="relativistic.png"]{aspect-ratio:16/9;height:auto;object-fit:contain;object-position:center;background:var(--bg)}
+/* Relativistic Effects (21 Nov) banner only: same box as the Symmetry banner (8:3),
+   with the whole image fitted into it. */
+img[src$="relativistic.png"]{aspect-ratio:8/3;height:auto;object-fit:fill}
