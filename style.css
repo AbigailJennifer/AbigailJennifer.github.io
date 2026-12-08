@@ -1,9 +1,9 @@
 :root{--ink:#102a43;--bg:#f3f7f7;--card:#fff;--mut:#52667a;--line:#d8e3e6;--teal:#0f766e;--glow:#2dd4bf;--amber:#fbbf24;--r:18px;
---h:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Source Serif 4',Georgia,serif}
+--h:'Inter','Segoe UI',system-ui,sans-serif;--d:'Newsreader',Georgia,serif;--b:'Source Serif 4',Georgia,serif}
 :root[data-theme=dark]{--ink:#e7f0f4;--bg:#0b1c2c;--card:#122a40;--mut:#9db3c4;--line:#23415a;--teal:#2dd4bf}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--b)}
-h1,h2,h3,h4{font-family:var(--h);line-height:1.15;margin:0}
+h1,h2,h3,h4{font-family:var(--d);line-height:1.15;margin:0}
 a{color: var(--teal); text-decoration: none;} a:hover,a:focus-visible {text-decoration: underline;}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 section{padding:76px 0}
@@ -318,3 +318,17 @@ nav.sc{background:var(--bg);box-shadow:0 6px 18px -14px rgba(0,0,0,.45)}
 :root[data-theme=dark] .pagehead .lead{
   color:#fff;
 } .rs .card p.methods{color:var(--mut)}
+
+/* ===== Typography: Newsreader for headings, Inter for interface text =====
+   To try another heading font, change --d at the top of this file
+   and the matching family in each page's Google Fonts link. */
+h1,h2,h3,h4{font-weight:600;letter-spacing:-.005em}
+h1,h2,.hero h1,.pagehead h1{font-weight:500;letter-spacing:-.01em}
+nav b a{font-family:var(--d)!important;font-weight:600!important;font-size:20px!important;letter-spacing:-.01em}
+
+/* logo before the name in the navigation bar */
+nav b{display:flex;align-items:center}
+nav b a.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;line-height:1}
+:root[data-theme=dark] nav b a.brand img{box-shadow:0 0 0 1px var(--line)}
+nav b a.brand img{width:30px;height:30px;flex:none;border-radius:7px;display:block}
+@media(max-width:800px){nav b{display:flex!important}}
