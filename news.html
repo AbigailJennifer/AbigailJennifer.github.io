@@ -26,6 +26,9 @@
 .nzp button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .nzp img{display:block;width:auto;height:auto;max-width:100%;max-height:120px;border-radius:12px;border:1px solid var(--line)}
 .nzp .m img{max-height:280px;border-radius:14px}
+ .nzp.multi{display:flex;flex-wrap:nowrap;gap:10px;width:100%}
+.nzp.multi button{flex:1 1 0;min-width:0}
+.nzp.multi img,.nzp.multi .m img{width:100%;height:auto;max-height:none;border-radius:12px}
 .back{margin-top:28px}
 @media(max-width:700px){
  .nz.has{grid-template-columns:1fr}
@@ -66,11 +69,12 @@ lb.onclick=()=>lb.classList.remove('open');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
 document.querySelectorAll('.nz').forEach(a=>{
  const n=N[a.dataset.i],box=a.querySelector('.nzp');
- [n[2]].concat(n[5]||[]).filter(Boolean).forEach((src,k)=>{
+ const pics=[n[2]].concat(n[5]||[]).filter(Boolean);if(pics.length>1)box.classList.add('multi');
+ pics.forEach((src,k)=>{
   const b=document.createElement('button'),im=new Image();
   b.type='button';b.hidden=true;if(k===0)b.className='m';
   im.alt='';b.setAttribute('aria-label','Enlarge photo');
-  im.onload=()=>{b.hidden=false;a.classList.add('has')};
+  im.onload=()=>{b.hidden=false;a.classList.add('has');b.style.flexGrow=im.naturalWidth/im.naturalHeight};
   im.onerror=()=>b.remove();
   b.onclick=()=>{lbi.src=im.src;lb.classList.add('open')};
   b.append(im);box.append(b);im.src=src});
