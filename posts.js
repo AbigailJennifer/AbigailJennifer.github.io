@@ -589,10 +589,5 @@ end`,'ORCA input')+
  title:"Understanding actinide spectroscopy simulations",
  sub:"Electronic structure methods, L-edge spectroscopy and multireference calculations",
  tags:["actinides","xas","l-edge","multireference","spectroscopy"],toc:true,
- body:'<p class="ph">Draft in progress. Full text coming soon.</p><h2>Overview</h2><p class="ph">To be written.</p>'},
-{id:"cas-future-leaders",img:"images/blog/placeholder.svg",date:"",
- title:"My experience at the CAS Future Leaders Program",
- sub:"Networking, leadership training and interdisciplinary collaboration",
- tags:["outreach","student-voice"],toc:true,
- body:'<p class="ph">Draft in progress. Full text coming soon.</p><h2>Reflections</h2><p class="ph">To be written.</p>'}
+ body:'<p class="ph">Draft in progress. Full text coming soon.</p><h2>Overview</h2><p class="ph">To be written.</p>'}
 ];
