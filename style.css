@@ -331,4 +331,6 @@ nav b{display:flex;align-items:center}
 nav b a.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;line-height:1}
 :root[data-theme=dark] nav b a.brand img{box-shadow:0 0 0 1px var(--line)}
 nav b a.brand img{width:30px;height:30px;flex:none;border-radius:7px;display:block}
+/* the name has tails (g, j) below the line, so its box sits low; nudge the letters to the logo's centre */
+nav b a.brand .nm{position:relative;top:2px}
 @media(max-width:800px){nav b{display:flex!important}}
