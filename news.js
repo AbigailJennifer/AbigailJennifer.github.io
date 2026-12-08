@@ -8,10 +8,10 @@
      more images   optional list of extra pictures for the News page only, for example ["images/news/cas-2.jpg"]
    The last two parts can be left out. The home page shows only the first 6 items; the News page shows all. */
 const N=[
-["July 2026","Recommended by ANRF for funding under National Post-Doctoral Fellowship Scheme","",""],
-["May 2026","Attended the IITM Workshop on Theoretical and Computational Chemistry (DFT)","",""],
-["March 2026","Named to the CAS Future Leaders Program Top 100","images/news-cas.jpg",""],
-["Dec 2025","Theoretical Chemistry Symposium, IIT Bombay","",""],
-["Oct 2025","Joined the Electronic Structure Theory group at IIT Madras","images/news-iitm.jpg",""],
-["May 2025","PhD viva voce completed at SRM Institute","",""],
+["July 2026","Recommended by ANRF for funding under National Post-Doctoral Fellowship Scheme","","","",["images/news/ANRF.png"]],
+["May 2026","Internal Participant of the IIT-M Workshop on Theoretical and Computational Chemistry (DFT)","","","Organized at the Department of Chemistry, IIT-M",["images/news/IWTC2.jpeg"]],
+["March 2026","Named to the CAS Future Leaders Program Top 100","images/news-cas.jpg","","","",["images/news/CAS Badge.png"]],
+["Dec 2025","Attended the Theoretical Chemistry Symposium (TCS) 2025, IIT-Bombay","","","",["images/news/TCS2025.jpg"]],
+["Oct 2025","Joined the Electronic Structure Theory group at IIT-Madras","","","","images/SGgroup.jpg",""],
+["May 2025","PhD viva voce completed at SRM Institute","","","",["images/news/viva2.jpg"],["images/news/viva.jpg"]],
 ["2025","New paper: Actinide(II) dioxo stabilization, Inorganic Chemistry","","https://doi.org/10.1021/acs.inorgchem.4c05176"]];
