@@ -324,7 +324,7 @@ nav.sc{background:var(--bg);box-shadow:0 6px 18px -14px rgba(0,0,0,.45)}
    and the matching family in each page's Google Fonts link. */
 h1,h2,h3,h4{font-weight:600;letter-spacing:-.005em}
 h1,h2,.hero h1,.pagehead h1{font-weight:500;letter-spacing:-.01em}
-nav b a{font-family:var(--d)!important;font-weight:600!important;font-size:20px!important;letter-spacing:-.01em}
+nav b a{font-family:var(--d)!important;font-weight:700!important;font-size:22px!important;letter-spacing:-.01em}
 
 /* logo before the name in the navigation bar */
 nav b{display:flex;align-items:center}
@@ -332,5 +332,5 @@ nav b a.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:no
 :root[data-theme=dark] nav b a.brand img{box-shadow:0 0 0 1px var(--line)}
 nav b a.brand img{width:30px;height:30px;flex:none;border-radius:7px;display:block}
 /* the name has tails (g, j) below the line, so its box sits low; nudge the letters to the logo's centre */
-nav b a.brand .nm{position:relative;top:2px}
+nav b a.brand .nm{position:relative;top:2.5px}
 @media(max-width:800px){nav b{display:flex!important}}
