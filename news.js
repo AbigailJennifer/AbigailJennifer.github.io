@@ -13,5 +13,5 @@ const N=[
 ["March 2026","Named to the CAS Future Leaders Program Top 100","images/news-cas.jpg","","","",["images/news/CAS_Badge.png"]],
 ["Dec 2025","Attended the Theoretical Chemistry Symposium (TCS) 2025, IIT-Bombay","","","",["images/news/TCS2025.jpg"]],
 ["Oct 2025","Joined the Electronic Structure Theory group at IIT-Madras","","","","images/SGgroup.jpg",""],
-["May 2025","PhD viva voce completed at SRM Institute","","","",["images/news/viva2.jpg"],["images/news/viva.jpg"]],
+["May 2025","PhD viva voce completed at SRM Institute","","","",["images/news/viva.jpg","images/news/viva2.jpg"]],
 ["2025","New paper: Actinide(II) dioxo stabilization, Inorganic Chemistry","","https://doi.org/10.1021/acs.inorgchem.4c05176"]];
