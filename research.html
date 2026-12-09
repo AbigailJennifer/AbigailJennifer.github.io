@@ -30,11 +30,13 @@
 
 /* 2. theme boxes */
 .th{display:grid;gap:22px}
-.tb{display:grid;grid-template-columns:300px 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:84px}
+.tb{display:grid;grid-template-columns:360px 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:84px}
 .tb:target{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 18%,transparent)}
-.tb-fig{margin:0;background:color-mix(in srgb,var(--teal) 6%,var(--card));border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;padding:26px 18px 18px}
-.tb-fig svg{width:100%;height:auto;display:block}
-.tb-fig figcaption{font:500 12px/1.4 var(--h);color:var(--mut);margin-top:8px;text-align:center}
+.tb-fig{margin:0;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-start;padding:26px 18px 18px}
+.tb-fig a{display:block;cursor:zoom-in}
+.tb-fig img{width:100%;height:auto;display:block}
+.tb-fig figcaption{font:400 12.5px/1.45 var(--h);color:#4a5a68;margin-top:10px;text-align:left}
+.tb-fig figcaption:before{content:"Figure. ";font-weight:600;color:#1d2b36}
 .tb-body{padding:24px 28px 22px}
 .tb-meta{font:600 12px var(--h);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
 .tb-meta b{color:var(--teal);font-weight:600}
@@ -54,17 +56,6 @@
 a.chip{text-decoration:none;color:inherit;cursor:pointer}
 a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 
-/* schematic colours (follow light/dark theme) */
-.sv{color:var(--ink);font-family:var(--h)}
-.sv .ax{stroke:currentColor;stroke-width:1.2;fill:none;opacity:.55}
-.sv .ln{stroke:currentColor;stroke-width:1.6;fill:none}
-.sv .tl{stroke:var(--teal);stroke-width:2.2;fill:none}
-.sv .gl{stroke:var(--amber);stroke-width:2.2;fill:none}
-.sv .dl{stroke:currentColor;stroke-width:1.1;fill:none;stroke-dasharray:4 4;opacity:.45}
-.sv .tf{fill:var(--teal)}.sv .gf{fill:var(--amber)}
-.sv .ft{fill:color-mix(in srgb,var(--teal) 14%,transparent)}
-.sv text{fill:var(--mut);font-size:11px}
-.sv text.k{fill:currentColor;font-weight:600}
 
 /* 3. methods and toolkit */
 .scale{margin:6px 0 30px;padding:22px 24px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -83,15 +74,16 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 .tk-c li{font:500 13px var(--h);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
 .sw{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:10px 22px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
 .sw dt{font:600 12px var(--h);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.sw dd{margin:0;font:500 15px var(--h)}
-.sw dd span+span:before{content:"·";color:var(--teal);padding:0 9px}
+.sw dd{margin:0;font:500 15px var(--h);display:flex;flex-wrap:wrap;row-gap:4px;min-width:0}
+.sw dd span:not(:last-child):after{content:"·";color:var(--teal);padding:0 9px}
 
 @media(max-width:900px){.tk{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
  .ri-list{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
  .tb{grid-template-columns:1fr}
  .tb-fig{border-right:0;border-bottom:1px solid var(--line);padding:14px 18px}
- .tb-fig svg{max-width:340px;margin:0 auto}
+ .tb-fig img{max-width:420px;margin:0 auto}
+ .tb-fig figcaption{max-width:420px;margin-left:auto;margin-right:auto}
  .tb-body{padding:20px 18px 18px}
  .tb h3{font-size:22px}
  .tk{grid-template-columns:1fr}
@@ -103,14 +95,14 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
  .scale-bar:before{left:8px;right:auto;top:6px;bottom:6px;width:4px;height:auto;background:linear-gradient(180deg,var(--teal),var(--amber))}
  .scale-bar span{position:relative;left:auto!important;top:auto;transform:none;white-space:normal;font-size:13.5px;text-align:left}
  .scale-bar span:after{position:absolute;left:-29px;top:1px;margin:0}
- .sw{grid-template-columns:1fr;gap:4px}
+ .sw{grid-template-columns:minmax(0,1fr);gap:4px}
  .sw dd{margin-bottom:8px}
 }
 </style></head>
 <body><div id="nav"></div>
 
 <header class="pagehead"><div class="wrap rs-wrap"><h1>Research</h1>
-<p class="lead">My research the electronic structure and coordination chemistry of f-element complexes with computational methods, aiming both to understand these elements better and to improve the methods used to describe them. Balancing numerical accuracy against computational cost, I connect chemical properties to molecular structure, with applications in heavy-element separations and in the design of excited states for magnetic and quantum technologies.</p>
+<p class="lead">My research explores the electronic structure and coordination chemistry of f-element complexes with computational methods, aiming both to understand these elements better and to improve the methods used to describe them. Balancing numerical accuracy against computational cost, I connect chemical properties to molecular structure, with applications in heavy-element separations and in the design of excited states for magnetic and quantum technologies.</p>
 </div></header>
 
 <!-- ===================== 1. RESEARCH INTERESTS ===================== -->
@@ -137,17 +129,8 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- 01 Spin qubits -->
 <article class="tb" id="spin-qubits">
  <figure class="tb-fig">
-  <svg class="sv" viewBox="0 0 320 220" role="img" aria-labelledby="f1"><title id="f1">Two energy levels that avoid crossing as the magnetic field changes, forming a clock transition</title>
-   <path class="ax" d="M40 24V190H296"/>
-   <path class="dl" d="M50 48L284 172M50 172L284 48"/>
-   <path class="tl" d="M50 48Q167 152 284 48"/>
-   <path class="ln" d="M50 172Q167 68 284 172"/>
-   <path class="gl" d="M167 104V116" stroke-width="2.4"/><path class="gf" d="M163 106l4-7 4 7zM163 114l4 7 4-7z"/>
-   <path class="ax" d="M167 44V98" stroke-dasharray="2 3"/><text x="167" y="36" class="k" text-anchor="middle">clock transition</text>
-   <text x="168" y="208" text-anchor="middle">Magnetic field</text>
-   <text x="24" y="107" text-anchor="middle" transform="rotate(-90 24 107)">Energy</text>
-  </svg>
-  <figcaption>Avoided crossing of two electronic levels</figcaption>
+  <a href="images/research/fig_spin_qubit.svg" target="_blank" rel="noopener" title="Open full size"><img src="images/research/fig_spin_qubit.svg" alt="Energy levels of a two-level model crossing near zero field" loading="lazy" width="340" height="255"></a>
+  <figcaption>Two-level model: the avoided crossing gives a clock transition, insensitive to small changes in field</figcaption>
  </figure>
  <div class="tb-body">
   <p class="tb-meta"><b>01</b> · Current · ANRF National Postdoctoral Fellowship</p>
@@ -155,8 +138,8 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
   <p class="tb-sum">Some lanthanide ions behave like tiny magnets that can store a bit, or a qubit, of information. I use multiconfigurational calculations to predict how a molecule's surroundings shape these magnetic states.</p>
   <ul class="tb-m"><li>CASSCF</li><li>CASPT2</li><li>NEVPT2</li><li>SINGLE_ANISO</li></ul>
   <details><summary><span class="rm-c">Read more</span><span class="rm-o">Show less</span></summary><div class="tb-full">
-   <p>Some f-elements behave like tiny magnets whose energy states can store a bit of information, or, in a quantum setting, a qubit. Whether that works depends on the exact electronic states of the ion and how its surroundings influences them. Strong spin-orbit coupling and partially filled f shells could allow large magnetic anisotropy and reduce decoherence in quantum states, which are central to high-density information storage and quantum technologies.</p>
-   <p>I use electronic structure methods to understand and predict this behaviour at the molecular level. With multiconfigurational wavefunction approaches that treat electron correlation, relativistic effects and spin-orbit coupling explicitly, I compute crystal-field splittings, magnetic anisotropy, relaxation barriers and clock transitions, and use them to model magnetic susceptibility and qubit states.</p>
+   <p>Some f-elements behave like tiny magnets whose direction can store a bit of information, or, in a quantum setting, a qubit. Whether that works depends on the exact electronic states of the ion and how its surroundings shape them. Strong spin-orbit coupling and partially filled f shells give rise to large magnetic anisotropy and reduce decoherence in quantum states, which are central to high-density information storage and quantum technologies.</p>
+   <p>I use electronic structure methods to understand and predict this behaviour at the molecular level. With multiconfigurational wavefunction approaches that treat electron correlation, relativistic effects and spin-orbit coupling explicitly, we compute crystal-field splittings, magnetic anisotropy, relaxation barriers and clock transitions, and use them to model magnetic susceptibility and qubit states.</p>
    <div class="tags"><a class="chip" href="blog.html?tag=spin-qubits">Spin qubits</a><a class="chip" href="blog.html?tag=lanthanides">Lanthanides</a><a class="chip" href="blog.html?tag=magnetic-memory">Magnetic memory</a><a class="chip" href="blog.html?tag=quantum-states">Quantum states</a></div>
   </div></details>
  </div>
@@ -165,18 +148,8 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- 02 X-ray spectroscopy -->
 <article class="tb" id="xray-spectroscopy">
  <figure class="tb-fig">
-  <svg class="sv" viewBox="0 0 320 220" role="img" aria-labelledby="f2"><title id="f2">An X-ray absorption edge with a core electron excited from a 2p level into empty 6d and 5f orbitals</title>
-   <path class="ax" d="M40 24V190H296"/>
-   <path class="ft" d="M45 176L110 173C118 173 120 161 125 161C130 161 132 172 140 171C150 169 158 61 175 53C188 47 195 96 210 101C228 107 240 83 258 87C270 90 278 96 292 95V190H45Z"/>
-   <path class="tl" d="M45 176L110 173C118 173 120 161 125 161C130 161 132 172 140 171C150 169 158 61 175 53C188 47 195 96 210 101C228 107 240 83 258 87C270 90 278 96 292 95"/>
-   <path class="ln" d="M62 46H104M62 116H104"/>
-   <path class="gl" d="M83 114V54"/><path class="gf" d="M79 57l4-8 4 8z"/>
-   <text x="108" y="50">6d, 5f</text><text x="108" y="120">2p₃/₂</text><text x="89" y="88" class="k">hν</text>
-   <text x="182" y="40" class="k" text-anchor="middle">L₃ edge</text>
-   <text x="168" y="208" text-anchor="middle">Photon energy</text>
-   <text x="24" y="107" text-anchor="middle" transform="rotate(-90 24 107)">Absorption</text>
-  </svg>
-  <figcaption>Core excitation behind a metal L₃ edge</figcaption>
+  <a href="images/research/fig_xray.svg" target="_blank" rel="noopener" title="Open full size"><img src="images/research/fig_xray.svg" alt="Illustrative X-ray absorption spectrum with calculated transitions and broadened spectrum" loading="lazy" width="340" height="255"></a>
+  <figcaption>Illustrative L₃-edge spectrum: calculated transitions (sticks) broadened into a spectrum</figcaption>
  </figure>
  <div class="tb-body">
   <p class="tb-meta"><b>02</b> · Institute Postdoctoral Fellowship, IIT Madras</p>
@@ -194,17 +167,8 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- 03 Actinide periodicity -->
 <article class="tb" id="actinide-periodicity">
  <figure class="tb-fig">
-  <svg class="sv" viewBox="0 0 320 220" role="img" aria-labelledby="f3"><title id="f3">A row of actinide elements from thorium to curium with a periodic trend drawn above them</title>
-   <path class="dl" d="M30 136H290"/>
-   <path class="ln" d="M48 96C70 72 88 60 120 58S170 64 192 74S232 106 264 116" opacity=".35"/>
-   <path class="tl" d="M48 96L84 70L120 58L156 52L192 74L228 98L264 112"/>
-   <g class="tf"><circle cx="48" cy="96" r="4"/><circle cx="84" cy="70" r="4"/><circle cx="120" cy="58" r="4"/><circle cx="156" cy="52" r="4"/><circle cx="192" cy="74" r="4"/><circle cx="228" cy="98" r="4"/><circle cx="264" cy="112" r="4"/></g>
-   <g class="ln" stroke-width="1.2"><rect x="31" y="150" width="34" height="38" rx="4"/><rect x="67" y="150" width="34" height="38" rx="4"/><rect x="103" y="150" width="34" height="38" rx="4" class="tl"/><rect x="139" y="150" width="34" height="38" rx="4"/><rect x="175" y="150" width="34" height="38" rx="4"/><rect x="211" y="150" width="34" height="38" rx="4"/><rect x="247" y="150" width="34" height="38" rx="4"/></g>
-   <g text-anchor="middle"><text x="48" y="174" class="k">Th</text><text x="84" y="174" class="k">Pa</text><text x="120" y="174" class="k">U</text><text x="156" y="174" class="k">Np</text><text x="192" y="174" class="k">Pu</text><text x="228" y="174" class="k">Am</text><text x="264" y="174" class="k">Cm</text></g>
-   <text x="160" y="208" text-anchor="middle">Across the 5f series</text>
-   <text x="30" y="30">Stability · bonding · covalency</text>
-  </svg>
-  <figcaption>Each element can depart from a smooth trend</figcaption>
+  <a href="images/research/fig_actinide_orbitals.svg" target="_blank" rel="noopener" title="Open full size"><img src="images/research/fig_actinide_orbitals.svg" alt="Radial probability of 5f, 6d and 7s orbitals in a hydrogen-like model" loading="lazy" width="340" height="255"></a>
+  <figcaption>Radial extent of 5f, 6d and 7s orbitals (hydrogen-like model)</figcaption>
  </figure>
  <div class="tb-body">
   <p class="tb-meta"><b>03</b> · Doctoral research, SRM Institute of Science and Technology</p>
@@ -222,19 +186,8 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- 04 Separations -->
 <article class="tb" id="separations">
  <figure class="tb-fig">
-  <svg class="sv" viewBox="0 0 320 220" role="img" aria-labelledby="f4"><title id="f4">A macrocyclic ligand binding an americium ion while a europium ion stays outside</title>
-   <path class="ln" d="M118 56L158 70L174 110L158 150L118 164L78 150L62 110L78 70Z" stroke-linejoin="round"/>
-   <g class="dl" style="opacity:.6"><path d="M118 70V92M150 80L134 96M160 110H140M150 140L134 124M118 150V128M86 140L102 124M76 110H96M86 80L102 96"/></g>
-   <g><circle cx="118" cy="56" r="7" class="tf"/><circle cx="174" cy="110" r="7" class="tf"/><circle cx="118" cy="164" r="7" class="tf"/><circle cx="62" cy="110" r="7" class="tf"/>
-   <circle cx="158" cy="70" r="6" class="gf"/><circle cx="158" cy="150" r="6" class="gf"/><circle cx="78" cy="150" r="6" class="gf"/><circle cx="78" cy="70" r="6" class="gf"/></g>
-   <circle cx="118" cy="110" r="19" class="ft"/><circle cx="118" cy="110" r="19" class="tl"/>
-   <text x="118" y="114" text-anchor="middle" class="k">Am³⁺</text>
-   <circle cx="256" cy="110" r="19" fill="none" class="gl"/>
-   <text x="256" y="114" text-anchor="middle" class="k">Eu³⁺</text>
-   <path class="dl" d="M196 110H230" style="opacity:.7"/><path d="M226 105l8 5-8 5" class="ln" stroke-width="1.3"/>
-   <g text-anchor="start"><circle cx="40" cy="200" r="5" class="tf"/><text x="50" y="204">N donor</text><circle cx="118" cy="200" r="5" class="gf"/><text x="128" y="204">O donor</text><text x="200" y="204" class="k">Am³⁺ ≫ Eu³⁺</text></g>
-  </svg>
-  <figcaption>A ligand that prefers one ion over a look-alike</figcaption>
+  <a href="images/research/fig_macrocycle.svg" target="_blank" rel="noopener" title="Open full size"><img src="images/research/fig_macrocycle.svg" alt="Structure of 4,13-diaza-18-crown-6 around a trivalent metal ion" loading="lazy" width="340" height="255"></a>
+  <figcaption>4,13-Diaza-18-crown-6, an N₂O₄ macrocycle, around a trivalent f-element ion</figcaption>
  </figure>
  <div class="tb-body">
   <p class="tb-meta"><b>04</b> · Doctoral research, SRM Institute of Science and Technology</p>
@@ -252,23 +205,13 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- 05 Collaborations -->
 <article class="tb" id="collaborations">
  <figure class="tb-fig">
-  <svg class="sv" viewBox="0 0 320 220" role="img" aria-labelledby="f5"><title id="f5">A Jablonski diagram showing absorption, intersystem crossing, reverse intersystem crossing and delayed fluorescence</title>
-   <path class="ln" d="M46 184H160M46 62H160M190 82H290" stroke-width="2"/>
-   <text x="30" y="188" class="k">S₀</text><text x="30" y="66" class="k">S₁</text><text x="296" y="86" class="k">T₁</text>
-   <path class="tl" d="M72 182V68"/><path class="tf" d="M68 72l4-8 4 8z"/>
-   <path class="gl" d="M126 66V180"/><path class="gf" d="M122 176l4 8 4-8z"/>
-   <path class="dl" style="opacity:.8" d="M162 66C178 68 186 74 196 80"/><path class="ln" stroke-width="1.3" d="M190 74l7 6-9 2"/>
-   <path class="dl" style="opacity:.8" d="M206 84C196 104 170 96 164 72"/><path class="ln" stroke-width="1.3" d="M160 78l4-7 5 6"/>
-   <text x="176" y="56">ISC</text><text x="196" y="114">RISC</text>
-   <text x="60" y="130" text-anchor="end">abs.</text><text x="134" y="130">delayed</text><text x="134" y="144">fluorescence</text>
-   
-  </svg>
-  <figcaption>Thermally activated delayed fluorescence (TADF)</figcaption>
+  <a href="images/research/fig_tadf.svg" target="_blank" rel="noopener" title="Open full size"><img src="images/research/fig_tadf.svg" alt="Jablonski diagram for thermally activated delayed fluorescence" loading="lazy" width="340" height="255"></a>
+  <figcaption>Jablonski diagram for thermally activated delayed fluorescence (TADF)</figcaption>
  </figure>
  <div class="tb-body">
   <p class="tb-meta"><b>05</b> · Ongoing · with experimental groups</p>
   <h3>Collaborations</h3>
-  <p class="tb-sum">I work with experimental groups, using quantum chemistry to explain what they observe, from corrosion inhibitors and fluorescent probes to TADF, singlet fission and catalysis.</p>
+  <p class="tb-sum">I work with experimental groups, using quantum chemistry to explain what they observe, from corrosion inhibitors and excited states to TADF, singlet fission and catalysis.</p>
   <ul class="tb-m"><li>DFT</li><li>Hirshfeld surface analysis</li><li>Reactivity descriptors</li><li>NICS</li></ul>
   <details><summary><span class="rm-c">Read more</span><span class="rm-o">Show less</span></summary><div class="tb-full">
    <p>My collaborative research is with experimental groups across chemistry, using quantum chemical calculations to explain and validate their observations. These projects include molecular corrosion inhibitors for steel, fluorescent probes for ATP detection, excited-state phenomena such as thermally activated delayed fluorescence (TADF) and singlet fission with their applications in OLEDs and luminescent molecular systems, and catalytic processes.</p>
@@ -281,28 +224,16 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- 06 Chemical education -->
 <article class="tb" id="chemical-education">
  <figure class="tb-fig">
-  <svg class="sv" viewBox="0 0 320 220" role="img" aria-labelledby="f6"><title id="f6">A titration curve with its equivalence point, next to a burette</title>
-   <path class="ax" d="M90 24V190H296"/>
-   <path class="tl" d="M95 170C160 166 186 156 196 112C206 70 230 60 290 56"/>
-   <path class="dl" d="M196 112V190"/>
-   <circle cx="196" cy="112" r="5" class="gf"/>
-   <text x="206" y="124" class="k">equivalence point</text>
-   <g class="ln" stroke-width="1.4"><rect x="36" y="26" width="16" height="104" rx="3"/><path d="M44 130V146M38 150h12"/></g>
-   <path class="ft" d="M37 70h14v59H37z"/>
-   <g class="ax"><path d="M52 44h-5M52 60h-5M52 76h-5M52 92h-5M52 108h-5"/></g>
-   <circle cx="44" cy="160" r="3" class="tf"/>
-   <text x="193" y="208" text-anchor="middle">Volume of titrant</text>
-   <text x="76" y="107" text-anchor="middle" transform="rotate(-90 76 107)">pH</text>
-  </svg>
-  <figcaption>The titration behind a virtual-lab study</figcaption>
+  <a href="images/research/fig_titration.svg" target="_blank" rel="noopener" title="Open full size"><img src="images/research/fig_titration.svg" alt="Computed titration curve of hydrochloric acid with sodium hydroxide" loading="lazy" width="340" height="255"></a>
+  <figcaption>Computed titration of 0.100 M HCl with 0.100 M NaOH, with its first derivative</figcaption>
  </figure>
  <div class="tb-body">
-  <p class="tb-meta"><b>06</b> · Since 2019</p>
+  <p class="tb-meta"><b>06</b> · Since 2020</p>
   <h3>Chemical Education</h3>
   <p class="tb-sum">My first publication looked at students' experience of the move to online learning in 2020. I have since studied virtual titration labs and student perspectives and chemistry curriculum across high education.</p>
   <ul class="tb-m"><li>Survey research</li><li>Student perceptions</li><li>Virtual labs</li></ul>
   <details><summary><span class="rm-c">Read more</span><span class="rm-o">Show less</span></summary><div class="tb-full">
-   <p>My contributions to chemical education include research on student learning experiences, teaching practices and engagement with chemistry. The COVID-19 pandemic brought many changes to the education system, which motivated my first research publication on the experiences of students during the transition to online learning in 2020. I have since worked on perceptions of virtual titration experiments as alternatives to conventional laboratory activities, and on student attitudes and efforts towards chemistry entrepreneurship.</p>
+   <p>My contributions to chemical education include research on student learning experiences, teaching practices and engagement with chemistry. The COVID-19 pandemic brought many changes to the education system, which motivated my first research publication on the experiences of students during the transition to online learning in 2020. I have since worked on perceptions of virtual titration experiments as alternatives to conventional laboratory activities, and on student attitudes and efforts towards chemistry entrepreneurship. Currently, I am working on computational courses in the chemistry curricula.</p>
    <div class="tags"><a class="chip" href="blog.html?tag=education-research">Education research</a><a class="chip" href="blog.html?tag=virtual-labs">Virtual labs</a><a class="chip" href="blog.html?tag=student-perspectives">Student perspectives</a><a class="chip" href="blog.html?tag=outreach">Outreach</a></div>
   </div></details>
  </div>
@@ -313,8 +244,9 @@ a.chip:hover,a.chip:focus-visible{text-decoration:underline}
 <!-- ===================== 3. METHODS AND TOOLKIT ===================== -->
 <!-- EDIT ME: add or remove methods and software below; each <li> is one chip -->
 <section class="rs-sec"><div class="wrap rs-wrap">
+<p class="rs-eyebrow">How I work</p>
 <h2>Methods &amp; toolkit</h2>
-<p class="rs-intro">The method depends on the question. For each problem I look for the level of theory that is accurate and affordable to apply across a whole series of molecules.</p>
+<p class="rs-intro">The method depends on the question. For each problem I look for the level of theory that is accurate enough to trust and affordable enough to apply across a whole series of molecules.</p>
 
 <div class="scale" role="img" aria-label="Methods placed from faster to more accurate: DFT, CASSCF and RASSCF, MC-PDFT, then CASPT2, NEVPT2 and RASPT2">
  <div class="scale-h"><span>Faster</span><span>More accurate</span></div>
