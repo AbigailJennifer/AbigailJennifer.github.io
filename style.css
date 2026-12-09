@@ -334,3 +334,17 @@ nav b a.brand img{width:30px;height:30px;flex:none;border-radius:7px;display:blo
 /* the name has tails (g, j) below the line, so its box sits low; nudge the letters to the logo's centre */
 nav b a.brand .nm{position:relative;top:2.5px}
 @media(max-width:800px){nav b{display:flex!important}}
+
+/* small phones: keep logo, name, theme and Menu buttons on one line */
+@media(max-width:400px){
+ nav .wrap{gap:10px}
+ nav b a{font-size:19px!important}
+ nav b a.brand{gap:9px}
+ nav b a.brand img{width:26px;height:26px}
+ #mn{padding:0 11px;gap:7px}
+}
+@media(max-width:345px){
+ nav b a{font-size:17px!important}
+ #mn{font-size:0;gap:0;width:36px;justify-content:center;padding:0}
+ #mn svg{width:16px}
+}
