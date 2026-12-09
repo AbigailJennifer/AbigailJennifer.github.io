@@ -5,7 +5,7 @@ var GROUPS=[
 ["Actinide periodicity",[["actinides","Actinides"],["dft","DFT"],["periodic-trends","Periodic trends"],["oxidation-states","Energetics"],["actinyl","Electronic Properties"]]],
 ["Separations",[["americium","Americium"],["curium","Curium"],["separation","Separation"],["ligand-design","Ligand design"],["nuclear-waste","Nuclear waste"]]],
 ["Collaborations",[["collaboration","Collaboration"],["materials","Materials"],["corrosion","Corrosion"],["fluorescent-probes","Fluorescent probes"],["tadf","TADF"]]],
-["Chemical education",[["education-research","Education research"],["virtual-labs","Virtual labs"],["student-voice","Student voice"],["outreach","Outreach"]]], ["Computational practice",[["computational-chemistry","Computational chemistry"],["hardware","Hardware"],["memory","Memory"],["orca","ORCA"],["nwchem","NWChem"],["gaussian","Gaussian"],["openmolcas","OpenMolcas"]]]];
+["Chemical education",[["education-research","Education research"],["virtual-labs","Virtual labs"],["student-perspectives","Student perspectives"],["outreach","Outreach"]]], ["Computational practice",[["computational-chemistry","Computational chemistry"],["hardware","Hardware"],["memory","Memory"],["orca","ORCA"],["nwchem","NWChem"],["gaussian","Gaussian"],["openmolcas","OpenMolcas"]]]];
 var LABEL={};GROUPS.forEach(function(g){g[1].forEach(function(t){LABEL[t[0]]=t[1]})});
 var P=window.POSTS||[],page=document.body.getAttribute("data-page");
 var qs=new URLSearchParams(location.search),sel=(qs.get("tag")||"").toLowerCase(),q=(qs.get("q")||"").trim();
