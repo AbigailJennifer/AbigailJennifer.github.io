@@ -577,8 +577,8 @@ end`,'ORCA input')+
 
 {id:"actinide-l3-xanes",img:"images/blog/xanes.png",date:"2026-11-28",
  title:"Why Actinide L3-Edge XANES Is Beyond Today’s Quantum Chemistry Codes: Uranyl as a Test Case",
- sub:"What the uranium L3 edge measures, how its transitions split by symmetry, how far NWChem, ORCA and OpenMolcas get with uranyl, and which methods suit this edge better",
- tags:["actinides","xas","l-edge","spectroscopy","multireference","dft","computational-chemistry","orca","nwchem","openmolcas"],toc:true,
+ sub:"What the uranium L3 edge measures, how its transitions split by symmetry, how far NWChem, ORCA and OpenMolcas get with uranyl",
+ tags:["actinides","xas","l-edge","spectroscopy","multireference","computational-chemistry","orca","nwchem","openmolcas"],toc:true,
  body:
  '<p>For about a year I tried to reproduce the uranium L3-edge X-ray absorption near-edge structure (XANES) of uranyl(VI) complexes from first principles. I used three programs (NWChem, ORCA and OpenMolcas), used the D2h symmetry, included spin-orbit coupling (SOC) in every way the programs allow, and varied functionals, basis sets and active spaces. Some runs placed the edge in the right energy range. Only certain (also with restrictions) reproduced the shape of the spectrum: the white line, its shoulder peaks and the resonance above it.</p>'+
  '<p>This Open Notebook post is the write-up of that year. It explains what the L3 edge measures, what the experimental literature reports, how the transitions break up by symmetry, what each program did and did not do, and why I now think the problem is not a missing keyword. It is asking more of these programs than they were built to deliver. The last section lists the methods that are better suited to this edge.</p>'+
