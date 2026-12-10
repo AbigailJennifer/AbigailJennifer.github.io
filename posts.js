@@ -574,20 +574,231 @@ end`,'ORCA input')+
  '<li><b>Always match the basis set to the Hamiltonian:</b> do not combine a ZORA basis with DKH or the reverse, and never use a non-relativistic basis with a relativistic Hamiltonian without checking the effect.</li>'+
  '</ul>'+
  '<p>Relativistic methods are commonly available in almost all quantum chemistry packages, and these relativity-based keywords can convert a qualitatively incorrect description into a quantitatively useful one. It is always important to keep in mind the cost of such calculations based on the relativistic model used and the size of the system handled.</p>'},
-   
-{id:"core-hole-to-spectrum",img:"images/blog/xray.svg",date:"2026-11-04",
- title:"From core hole to spectrum",
- sub:"Why X-ray spectra of small heavy-element complexes need more than one configuration",
- tags:["xas","xes","multireference","l-edge","spectroscopy"],toc:true,
- body:'<p class="ph">Placeholder text. Replace it with your own writing when you are ready.</p>'+
- '<h2>Absorption</h2><p>In X-ray absorption, a photon lifts a core electron into an empty orbital and leaves a core hole behind. The energy of the absorbed photon tells us how far that electron moved and what the empty orbitals around the metal look like.</p>'+
- '<h2>Emission</h2><p>In X-ray emission, an electron from a higher occupied level falls into the core hole and a photon leaves. For valence-to-core emission, the electrons that fall are those involved in bonding to the donor atoms of the ligands.</p>'+
- '<h3>Small complexes as test cases</h3><p>Tetrahalide and hexaaqua complexes keep the focus on the metal and its bonded donor atoms, which makes the link between spectrum and bonding easier to read.</p>'+
- '<h2>Why several configurations</h2><p>Near a heavy metal, spin-orbit coupling is large and core-excited states mix several electron configurations. A single-determinant picture misses this, so a multiconfigurational wavefunction is used and the spectrum is built from the computed states and their intensities.</p>'+
- '<p class="ph">Add figures, references and a closing thought here.</p>'},
-{id:"actinide-spectroscopy",img:"images/blog/placeholder.svg",date:"",
- title:"Understanding actinide spectroscopy simulations",
- sub:"Electronic structure methods, L-edge spectroscopy and multireference calculations",
- tags:["actinides","xas","l-edge","multireference","spectroscopy"],toc:true,
+
+{id:"actinide-l3-xanes",img:"images/blog/placeholder.svg",date:"2026-11-28",
+ title:"Why Actinide L3-Edge XANES Is Beyond Today’s Quantum Chemistry Codes: Uranyl as a Test Case",
+ sub:"What the uranium L3 edge measures, how its transitions split by symmetry, how far NWChem, ORCA and OpenMolcas get with uranyl, and which methods suit this edge better",
+ tags:["actinides","xas","l-edge","spectroscopy","multireference","dft","computational-chemistry","orca","nwchem","openmolcas"],toc:true,
+ body:
+ '<p>For about a year I tried to reproduce the uranium L3-edge X-ray absorption near-edge structure (XANES) of uranyl(VI) complexes from first principles. I used three programs (NWChem, ORCA and OpenMolcas), used the D2h symmetry, included spin-orbit coupling (SOC) in every way the programs allow, and varied functionals, basis sets and active spaces. Some runs placed the edge in the right energy range. Only certain (also with restrictions) reproduced the shape of the spectrum: the white line, its shoulder peaks and the resonance above it.</p>'+
+ '<p>This Open Notebook post is the write-up of that year. It explains what the L3 edge measures, what the experimental literature reports, how the transitions break up by symmetry, what each program did and did not do, and why I now think the problem is not a missing keyword. It is asking more of these programs than they were built to deliver. The last section lists the methods that are better suited to this edge.</p>'+
+ '<h2>1. What the L3 edge measures</h2>'+
+ '<p>At the L3 edge (about 17.17 keV for uranium) an X-ray photon removes an electron from the U 2p<sub>3/2</sub> core level. By the dipole selection rule (Δl = ±1), the electron excites mainly into empty U 6d (and 7s) levels, which gives the intense “white line”. A much weaker quadrupole transition (Δl = ±2) occupies the empty 5f levels, just below the white line. The L2 edge (2p<sub>1/2</sub>) lies about 3.8 keV higher, so the two edges are measured and discussed separately.</p>'+
+ '<p>The near-edge region of a uranyl L3 spectrum contains features of quite different physical origin:</p>'+
+ TB(['Feature','Origin','Energy range','Reference'],[
+ ['Pre-edge shoulder','2p<sub>3/2</sub> → 5f (quadrupole)','≈ 6 eV below the white line; resolved only in high-resolution (HERFD) spectra','Vitova 2010 [1], 2015 [2]'],
+ ['White line','2p<sub>3/2</sub> → 6d (dipole), 6dδ and 6dπ about 3.5 eV apart','17175.2 eV in Cs₂UO₂Cl₄ (HERFD)','Vitova 2015 [2]; Misael 2023 [3]'],
+ ['Resonance ≈ 15 eV above the white line','Multiple scattering of the photoelectron along the O=U=O axis','Characteristic of all uranyl compounds','Hudson 1995 [4]'],
+ ['Double-electron features','[2p4f] (and weaker [2p5d]) shake-up excitations','Above the edge, superimposed on the EXAFS','Hennig 2007 [5], 2008 [6]'],
+ ['EXAFS oscillations','Single and multiple scattering from neighbouring atoms','From about 30–50 eV above the edge onwards','Allen 1997 [7]; Hudson 1996 [8]']],true)+
+ '<p>Only the first two rows are transitions to bound or quasi-bound states. The third and fifth rows are photoelectron scattering in the continuum, and the fourth row is a two-electron process. This distinction is the core of the problem, and I return to it in Section 5.</p>'+
+ '<h2>2. Experimental reports</h2>'+
+ '<p>Most published uranyl L3 data are not interpreted as a list of electronic transitions:</p>'+
+ '<ul><li><b>EXAFS, k³-weighted.</b> Much of the experimental L3 literature on uranyl is extended X-ray absorption fine structure. The oscillatory part χ(k) is multiplied by k³ to boost the weak signal at high photoelectron wavenumber k, Fourier-transformed, and fitted with scattering paths calculated by FEFF to obtain bond lengths and coordination numbers. Examples are the aquo and chloro complexes of the actinyl ions [7] and polarized measurements on oriented uranyl crystals [8].</li><li><b>Conventional XANES as a fingerprint.</b> The edge position and shape are compared with reference compounds to assign oxidation state and coordination. Den Auwer and co-workers point out that the actinide L3 edge carries structural information through its scattering features, but very little electronic information, because the short 2p core-hole lifetime broadens the edge [9].</li><li><b>High-energy-resolution fluorescence detection (HERFD).</b> Recording a narrow emission line instead of total fluorescence reduces the broadening below the core-hole width. This revealed the quadrupole 2p<sub>3/2</sub> → 5f pre-edge feature in U L3 spectra [1], and polarization-dependent HERFD on a single crystal of Cs₂UO₂Cl₄ separated 5f and 6d contributions along and perpendicular to the uranyl axis [2].</li></ul>'+
+ '<p>So the experimental target that a calculation has to meet depends on which spectrum you compare with. A conventional spectrum has a single broad white line followed by the scattering resonance. A HERFD spectrum shows a pre-edge, a split white line and the same scattering resonance. In both cases, about half of what you see is not a bound-state transition.</p>'+
+ '<h2>3. Symmetry break-up of the L3 transitions in D2h</h2>'+
+ '<p>With the O=U=O axis along z (as in my symmetry post), the three U 2p orbitals fall into three different D2h irreps: 2p<sub>x</sub> = B3u, 2p<sub>y</sub> = B2u, 2p<sub>z</sub> = B1u. The acceptor orbitals are:</p>'+
+ TB(['Acceptor','D2h irreps'],[
+ ['U 7s','Ag'],
+ ['U 6d','d<sub>z²</sub>, d<sub>x²−y²</sub> = Ag; d<sub>xy</sub> = B1g; d<sub>xz</sub> = B2g; d<sub>yz</sub> = B3g'],
+ ['U 5f','f<sub>z³</sub>, f<sub>z(x²−y²)</sub> = B1u; f<sub>xz²</sub>, f<sub>x(x²−3y²)</sub> = B3u; f<sub>yz²</sub>, f<sub>y(3x²−y²)</sub> = B2u; f<sub>xyz</sub> = Au']],true)+
+ '<p>The symmetry of each core-excited state is the product (core hole irrep) × (acceptor irrep). From the Ag ground state, a state is dipole allowed only if it is B1u (z-polarized, along the uranyl axis), B2u (y) or B3u (x, both perpendicular to the axis).</p>'+
+ '<h3>2p → 6d and 7s (the white line)</h3>'+
+ TB(['Acceptor','from 2p<sub>x</sub> (B3u)','from 2p<sub>y</sub> (B2u)','from 2p<sub>z</sub> (B1u)'],[
+ ['7s, d<sub>z²</sub>, d<sub>x²−y²</sub> (Ag)','B3u (x)','B2u (y)','B1u (z)'],
+ ['d<sub>xy</sub> (B1g)','B2u (y)','B3u (x)','Au (dark)'],
+ ['d<sub>xz</sub> (B2g)','B1u (z)','Au (dark)','B3u (x)'],
+ ['d<sub>yz</sub> (B3g)','Au (dark)','B1u (z)','B2u (y)']])+
+ '<h3>2p → 5f (the quadrupole pre-edge)</h3>'+
+ TB(['Acceptor','from 2p<sub>x</sub> (B3u)','from 2p<sub>y</sub> (B2u)','from 2p<sub>z</sub> (B1u)'],[
+ ['f (B1u)','B2g','B3g','Ag'],
+ ['f (B3u)','Ag','B1g','B2g'],
+ ['f (B2u)','B1g','Ag','B3g'],
+ ['f<sub>xyz</sub> (Au)','B3g','B2g','B1g']])+
+ '<p>Three practical consequences:</p>'+
+ '<ol><li><b>The two channels separate cleanly by parity.</b> All 2p → 6d/7s states are ungerade (B1u, B2u, B3u, Au); all 2p → 5f states are gerade (Ag, B1g, B2g, B3g). The white line lives in the u irreps and the pre-edge in the g irreps, so a dipole-only calculation of the u irreps will never show the 5f pre-edge.</li><li><b>The spin-orbit step needs every irrep.</b> Au states are dark on their own, but SOC mixes them (and the triplets) with the bright states. Dropping Au, or the triplets, removes components that the 2p<sub>3/2</sub>/2p<sub>1/2</sub> recoupling needs.</li><li><b>Polarization comes for free.</b> B1u carries the intensity parallel to the uranyl axis and B2u + B3u the perpendicular intensity, which is exactly what polarization-dependent HERFD measures [2].</li></ol>'+
+ '<p>In OpenMolcas order (Ag, B3u, B2u, B1g, B1u, B2g, B3g, Au) the dipole irreps are Symmetry = 2, 3, 5, the dark ungerade irrep is 8, and the quadrupole (5f) irreps are 1, 4, 6, 7.</p>'+
+ '<h2>4. What I tried, program by program</h2>'+
+ '<p>The inputs below are templates of the set-ups I used for the bare uranyl dication, UO₂²⁺ (U=O 1.70 Å, approx.)</p>'+
+ '<h3>4.1 NWChem: spin-orbit TDDFT only for closed-shell uranyl(VI)</h3>'+
+ '<p>NWChem supports core-level TDDFT through a restricted excitation window: with ewin in the tddft block, only orbitals between the given energies (in hartree) donate electrons [10]. Relativity enters through ZORA/X2C/DKH in the relativistic block, and spin-orbit DFT runs through the sodft module.</p>'+
+ CB(`start uo2
+charge 2
+geometry units angstrom
+symmetry d2h
+ U  0.000000  0.000000  0.000000
+ O  0.000000  0.000000  1.700000
+ O  0.000000  0.000000 -1.700000
+end
+basis "ao basis" spherical print
+ # all-electron, relativistically contracted basis for U and O
+ # (paste from the Basis Set Exchange) used dyall.ae3z (U);  cc-pVTZ (O)
+end
+relativistic
+DOUGLAS-KROLL DKFULL
+end
+dft
+ direct
+ xc xcamb88 1.00 lyp 0.81 vwn_5 0.19 hfexch 1.00
+ cam 0.33 cam_alpha 0.19 cam_beta 0.46
+ grid xfine
+ convergence energy 1d-8
+end
+tddft
+ nroots 200
+ ewin -710.0 -510.0   # the 2p orbitals lie within this range
+end
+task tddft energy`,'NWChem input (scalar ZORA, core TDDFT)')+
+ '<p>Peaks were not obtained, and the empirical shifts required were between -820 and -960 eV. Although as high as 86.3 eV (in DIRAC) and 152.6 eV (in MOLPRO) in TDDFT method have been reported by Misael et al., Inorg.Chem.2023,62,11589−11601 and South et al, Phys. Chem. Chem. Phys., 2016, 18, 21010--21023, respectively, the range close to a 1000 eV shift was obviously pointing to a wrong peak.</p>'+
+ '<img src="images/blog/actinide-l3-fig1.png" alt="Figure 1. The TDDFT 4-component DIRAC (from Inorg. Chem.2023,62,11589−11601) was taken as the reference, and the NWChem-calculated spectra are shown" style="display:block;max-width:100%;height:auto;margin:18px auto 6px">'+
+ '<p class="cap">Figure 1. The TDDFT 4-component DIRAC (from Inorg. Chem.2023,62,11589−11601) was taken as the reference, and the NWChem-calculated spectra are shown</p>'+
+ '<h3>4.2 ORCA: right energy range, right peaks for closed-shell</h3>'+
+ '<p>ORCA computes XAS with TDDFT by restricting the core orbitals with OrbWin and spin-orbit coupling (SOMF, quasi-degenerate perturbation theory over the singlet and triplet roots) with DoSOC [11].</p>'+
+ CB(`! CAM-B3LYP DKH2 SARC-DKH-TZVP SARC/J RIJCOSX TightSCF
+%basis
+  NewGTO O "cc-pVTZ-DK" end
+end
+%rel
+  Method DKH
+  PictureChange 2
+end
+%tddft
+  nroots   150
+  OrbWin[0] = 2,4,-1,-1   # donors: U 2p (0-based: U 1s = 0, U 2s = 1, U 2p = 2-4)
+  XASLoc[0] = 2,4
+  doquad true
+  DecomposeFosc true
+  DoSOC    true            # SOMF spin-orbit coupling over singlets and triplets
+end
+* xyz 2 1
+U   0.000000   0.000000   0.000000
+O   0.000000   0.000000   1.700000
+O   0.000000   0.000000  -1.700000
+*`,'ORCA input (core TDDFT with SOC)')+
+ '<p>This was the most successful of the three. After the usual empirical shift, the 2p<sub>3/2</sub> excitations corresponded to the right energy window. Adding roots added more sticks at higher energy, whose positions moved when I changed the diffuse functions in the basis. The ORCA manual itself says that standard electronic structure methods do not describe the rising edge or the EXAFS region reasonably, and that the TDDFT approach targets the pre-edge [11].</p>'+
+ '<img src="images/blog/actinide-l3-fig2.png" alt="Figure 2. All the three peaks were captured by ORCA&#x27;s restricted energy window (Y axis - osc strength a.u., X axis is Energy eV)" style="display:block;max-width:100%;height:auto;margin:18px auto 6px">'+
+ '<p class="cap">Figure 2. All the three peaks were captured by ORCA\'s restricted energy window (Y axis - osc strength a.u., X axis is Energy eV)</p>'+
+ '<p><b>The multiconfigurational route: core CASCI/NEVPT2.</b> I also tried ORCA’s multireference protocol for L-edges. It works in two steps: first, a state-averaged CASSCF optimizes the valence orbitals; second, the metal 2p orbitals are rotated into the active space and a CASCI (with NEVPT2 on top and spin-orbit coupling by QDPT) is solved over every singly core-excited configuration, without re-optimizing the orbitals.</p>'+
+ '<p>The RAS restriction (at most one hole in RAS1) keeps double core holes out, which a full CAS(6,20) would include. For the orbital indices: uranyl(VI) has 106 electrons, so MOs 0–52 are occupied; with six active electrons, the 50 internal orbitals are MOs 0–49 and the active window is MOs 50–69. The three U 2p orbitals (MOs 2–4) are swapped with MOs 50–52 (RAS1), and MOs 53–69 form RAS2: the seven 5f and five 6d orbitals, plus the next five virtuals.</p>'+
+ CB(`! DKH2 SARC-DKH-TZVP AutoAux RIJCOSX MORead NoIter
+%moinp "uo2_step1.gbw"     # step 1 orbitals (see the note below)
+%basis
+  NewGTO O "cc-pVTZ" end
+end
+%method
+  FrozenCore FC_None       # the U 2p must not be frozen
+end
+%scf
+  rotate
+    {2,50,90}              # U 2p -> just below the acceptor orbitals
+    {3,51,90}
+    {4,52,90}
+  end
+end
+%rel
+  PictureChange true
+  FiniteNuc     true
+end
+%casscf
+  nel  6
+  norb 20
+  mult 1,3
+  nroots 52,100
+  refs
+    ras(6: 3 1/17/0 0)     # RAS1 = U 2p (max 1 hole) / RAS2 = 5f + 6d / no RAS3
+  end
+  maxiter 1                # CASCI on the step 1 orbitals
+  rel
+    DoSOC true             # SOC by QDPT over all singlets and triplets
+  end
+  PTMethod SC_NEVPT2       # dynamical correlation on top
+end
+* xyz 2 1
+U   0.000000   0.000000   0.000000
+O   0.000000   0.000000   1.700000
+O   0.000000   0.000000  -1.700000
+*`,'ORCA input (core RASCI/NEVPT2 with SOC)')+
+ '<p>Step 1 is a RASSCF. The acceptors are valence bonding and virtual orbitals; the resultant orbitals were checked using LUSCUS (and with extra rotate pairs) to confirm that MOs 50-69 really were the valence bonding. Second, the core (2p) orbitals are rotated to the MOs right before 50-60, and the above calculation was carried out. This run did not reproduce the peaks.</p>'+
+ '<h3>4.3 OpenMolcas: symmetry helped, post-SCF SOC did not</h3>'+
+ '<p>OpenMolcas gave me the most control. The U 2p orbitals go into RAS1 with at most one hole, the valence 6 bonding orbitals of uranyl into RAS2, and the 5f/6d U valence acceptors into RAS3 with at most two electrons (check nactel = 18 1 2). The HEXS keyword removes all configurations in which RAS1 is fully occupied, so the CI targets core-excited states directly instead of hundreds of valence roots. Each irrep and spin is a separate RASSCF, and &amp;RASSI adds AMFI spin-orbit coupling afterwards.</p>'+
+ '<p>Starting from the orbital counts of the symmetry post, the U 2p orbital is the first orbital of B3u, B2u and B1u. It is moved out of the inactive space into RAS1 (with Alter), so the inactive counts drop by one in those irreps:</p>'+
+ TB(['Space (OpenMolcas order)','Ag','B3u','B2u','B1g','B1u','B2g','B3g','Au'],[
+ ['Inactive','13','8','7','3','6','3','3','1'],
+ ['RAS1 (U 2p)','0','1','1','0','1','0','0','0'],
+ ['RAS2 (valence, bonding)','1','1','1','1','1','1','0','0'],
+ ['RAS3 (U virtual)','2','1','2','0','3','0','1','1']])+
+ CB(`&GATEWAY
+  Title = uranyl
+Coord
+3
+Angstrom
+U       0.000000000      0.000000000      0.000000000
+O      -1.740835000      0.000000000      0.000000000
+O       1.740835000      0.000000000      0.000000000
+Basis = ANO-RCC-VTZP
+RICD
+
+&SEWARD
+ Relativistic = R02O
+
+>>>  COPY $CurrDir/uranyl_ref.RasOrb INPORB
+
+&RASSCF
+lumorb
+spin=1
+Symmetry  =  1
+nactel = 18 1 2
+Inactive = 13 8 7 3 6 3 3 1
+RAS1 = 0 1 1 0 1 0 0 0
+RAS2 = 1 1 1 1 1 1 0 0
+RAS3 = 2 1 2 0 3 0 1 1
+Ciroot = 5 5 1
+alter   # remove this for excited state runs and add CIOnly and HEXS 1 1
+3
+2 9 1
+3 8 1
+5 7 1
+supsym  # for the exc. state run replace with RAS1 space orb, as already altered
+0
+1
+1 1
+1
+1 1
+0
+1
+1 1
+0
+0
+0
+Orblisting
+all
+Orbappear
+compact
+
+>>>  COPY $WorkDir/uranyl.RasOrb INPORB
+&GRID_IT
+all`,'OpenMolcas input (core-excited RASSCF with HEXS, then SO-RASSI)')+
+ '<p>Repeat the &amp;RASSCF block for Symmetry = 5, 2, 3, 8 (Au) each at Spin = 1 and Spin = 3. Symmetry allowed the control of the type of orbitals added in the active space and the symmetry they belong to. But even with every irrep included, the energy range never came out right: the L3 manifold was too narrow of an energy range compared to that obtained from TDDFT and the experiment. The step that failed was the post-SCF spin-orbit treatment, for the reasons in point 2 below.</p>'+
+ '<img src="images/blog/actinide-l3-fig3.png" alt="Figure 3. The symmetry did not capture the peak splittings and missed the third peak" style="display:block;max-width:100%;height:auto;margin:18px auto 6px">'+
+ '<p class="cap">Figure 3. The symmetry did not capture the peak splittings and missed the third peak</p>'+
+ '<h3>Summary of the three attempts</h3>'+
+ TB(['Program','Method','Spin-orbit','Energy range','Peak shape','Main bottleneck'],[
+ ['NWChem','ZORA/X2C/DKH core TDDFT (ewin)','Variational SO-DFT, closed shell only in my runs','Reasonable for U(VI)','Wrong peaks','No open-shell SO; bound states only'],
+ ['ORCA','DKH2 core TDDFT (OrbWin)<br>RASCI/NEVPT2','SOMF, perturbative (QDPT)<br>SOMF, perturbative (QDPT)','Correct after shift<br>Correct energy range','Reproduced for closed shell<br>Not reproduced','No open-shell SO'],
+ ['OpenMolcas','RASSCF/HEXS + RASSI','AMFI, state interaction','Not obtained','Not reproduced','Post-SCF SOC for a 2p hole']],true)+
+ '<h2>5. Why this is asking too much</h2>'+
+ '<p>Looking back, each program failed for a different reason, but all of the reasons come from the same place. A uranyl L3 spectrum needs six things at once, and each code provides only some of them.</p>'+
+ '<ol><li><b>The spectrum is mostly not bound states.</b> The resonance about 15 eV above the white line is a multiple-scattering feature of the photoelectron travelling along the short O=U=O axis; it was first reproduced with real-space multiple-scattering theory (FEFF), not with molecular orbitals [4]. TDDFT and RASSCF in a Gaussian basis produce a finite set of discrete states. Above the ionization threshold these “states” are a discretized continuum whose positions and intensities follow the diffuse basis functions, not the physics. That is exactly what I saw in ORCA when I changed the basis. No number of roots turns a bound-state method into a scattering method.</li><li><b>The 2p<sub>3/2</sub> hole is far too relativistic for spin-orbit coupling added afterwards.</b> The U 2p spin-orbit splitting is about 3.8 keV. In a scalar (spin-free) calculation, 2p<sub>1/2</sub> and 2p<sub>3/2</sub> share one radial function, while the true 2p<sub>1/2</sub> spinor is noticeably more contracted. State interaction (RASSI) can recouple spins and orbitals, but it cannot reshape the radial core orbital. An error of only 1% in a 3.8 keV splitting is about 40 eV, wider than the entire near-edge window I was trying to reproduce. The state-interaction basis must also contain the 2p<sub>1/2</sub>-hole components of every irrep and both spins; any truncation shifts the L3 manifold. This is why OpenMolcas missed the energy range while ORCA, where the perturbative SOC acts over a complete set of single excitations from all three 2p orbitals, did not. Four-component and properly picture-change-corrected two-component calculations treat this splitting variationally and reproduce it well [12, 13].</li><li><b>Core-hole relaxation is huge and single excitations cannot capture all of it.</b> Even four-component damped-response TDDFT for Cs₂UO₂Cl₄ needed a shift of about 86–95 eV at the L3 edge, which the authors attribute to the missing orbital relaxation after the deep core hole is created [3]. A constant shift is harmless for one edge, but relaxation is not constant across states of different character, so relative peak positions also suffer.</li><li><b>Multi-electron excitations are outside linear-response TDDFT.</b> The [2p4f] double-electron features [5, 6] are shake-up processes. TDDFT in the adiabatic approximation and CIS-type methods contain only single excitations, so these features are absent by construction.</li><li><b>The lifetime broadening hides what the calculation resolves.</b> The U 2p<sub>3/2</sub> core-hole width is about 7.4-8.4 eV [3, 14], larger than the 3.5 eV separation of the 6dδ and 6dπ components of the white line [3]. A conventional spectrum therefore cannot confirm or reject a calculated splitting; only HERFD can, and HERFD is a two-photon process that is not identical to the absorption cross-section a TDDFT or RASSI calculation gives [15].</li><li><b>The environment shapes the edge.</b> For bare UO₂²⁺, the 6dπ component (T9) comes out so high in energy that the authors call it incompatible with any measured uranium L3 spectrum; adding the equatorial chlorides, explicitly or by embedding, brings it back [3]. A gas-phase uranyl model, which is what a symmetry-adapted calculation naturally uses, is the wrong model for the edge.</li></ol>'+
+ '<p>So the request “give me the uranyl L3 XANES peaks” is really a request for: a variationally relativistic 2p<sub>3/2</sub> core hole, full orbital relaxation, open-shell capability, double excitations, a proper continuum with multiple scattering, and the condensed-phase environment, all in one calculation. NWChem, ORCA and OpenMolcas are each excellent at a subset of this list. None of them was designed to do all of it, and no tuning of symmetry, active space or SOC settings changes that.</p>'+
+ '<h2>6. What to use instead</h2>'+
+ '<ul><li><b>Real-space multiple scattering (FEFF).</b> FEFF solves for the photoelectron in a self-consistent cluster potential with a core hole [16] and is the method that first reproduced the uranyl resonance about 15 eV above the white line [4]. It is also what the k³-weighted EXAFS fits rely on. Its weakness is the muffin-tin potential, which is crude for the very short uranyl bonds (overlapping spheres were needed [4]).</li><li><b>Finite-difference XANES (FDMNES).</b> FDMNES solves the final-state problem on a real-space grid without the muffin-tin approximation [17]. It was used to explain the origin of the pre-edge in the first HERFD U L3 spectra [1].</li><li><b>Four- and two-component damped-response TDDFT (ReSpect, DIRAC).</b> These treat the 2p spin-orbit splitting variationally and give a continuous spectrum over a chosen frequency window [12, 13]. For the white line and pre-edge of uranyl in Cs₂UO₂Cl₄, including the equatorial ligands, this is the most rigorous molecular approach published so far [3]. It still lacks the scattering resonance. The main limitation is then that the codes discussed above restrict SOC to closed shell, except AMFI for RASSI in OpenMolcas.</li><li><b>Combine instead of forcing one method.</b> Use a molecular calculation (relativistic TDDFT, or RAS for open shells) to assign the pre-edge and the split white line against polarization-dependent HERFD, and FEFF or FDMNES for the resonance above the edge. Vitova and co-workers took exactly this route for Cs₂UO₂Cl₄, comparing ADF orbital energies and FEFF spectra with the experiment [2]. More recently, resonant inelastic X-ray scattering (RIXS) is a more common method to understand the excitation-emission spectra more completely. [18][20]</li><li><b>Move to an edge that wavefunction methods can handle.</b> At the U M4,5 edges (3d → 5f), the final states are bound, localized and multiconfigurational, and HERFD resolves them well. Relativistic RAS calculations reproduce these spectra and connect them to 5f covalency [18, 19, 20, 21]. For electronic-structure questions, the M4,5 and ligand K edges are the better experimental partners; the L3 edge is best used for structure (EXAFS).</li></ul>'+
+ '<h2>7. In short</h2>'+
+ '<ul><li>The uranyl L3 near-edge spectrum is a mix of bound-state transitions (2p → 5f, 2p → 6d), continuum scattering resonances and double-electron excitations, all under about 8 eV of lifetime broadening.</li><li>In D2h, the white line is within the ungerade irreps (B1u, B2u, B3u, with Au mixed in by SOC).</li><li>ORCA and NWChem’s spin-orbit TDDFT ran only for closed-shell U(VI); OpenMolcas missed the energy range because post-SCF SOC cannot fix a 2p<sub>3/2</sub> hole.</li><li>The missing pieces (continuum, variational 2p spin-orbit, relaxation, double excitations, environment) are beyond what bound-state molecular codes are built for. Use FEFF/FDMNES for the scattering part, relativistic damped-response TDDFT for the bound part, and the M4,5 edge for electronic structure.</li></ul>'+
+ '<h2>References</h2>'+
+ '<ol style="font-size:16px"><li>T. Vitova, K. O. Kvashnina, G. Nocton, G. Sukharina, M. A. Denecke, S. M. Butorin, M. Mazzanti, R. Caciuffo, A. Soldatov, T. Behrends, H. Geckeis, High energy resolution x-ray absorption spectroscopy study of uranium in varying valence states, Phys. Rev. B 82 (23) (2010). <a href="https://doi.org/10.1103/PhysRevB.82.235118">doi:10.1103/PhysRevB.82.235118</a></li><li>T. Vitova, J. C. Green, R. G. Denning, M. Löble, K. Kvashnina, J. J. Kas, K. Jorissen, J. J. Rehr, T. Malcherek, M. A. Denecke, Polarization dependent high energy resolution X-ray absorption study of dicesium uranyl tetrachloride, Inorg. Chem. 54, 174–182 (2015). <a href="https://doi.org/10.1021/ic5020016">doi:10.1021/ic5020016</a></li><li>W. A. Misael, A. S. P. Gomes, Core excitations of uranyl in Cs₂UO₂Cl₄ from relativistic embedded damped response time-dependent density functional theory calculations, Inorg. Chem. 62, 11589–11601 (2023). <a href="https://doi.org/10.1021/acs.inorgchem.3c01302">doi:10.1021/acs.inorgchem.3c01302</a></li><li>E. A. Hudson, J. J. Rehr, J. J. Bucher, Multiple-scattering calculations of the uranium L3-edge x-ray-absorption near-edge structure, Phys. Rev. B 52, 13815–13826 (1995). <a href="https://doi.org/10.1103/PhysRevB.52.13815">doi:10.1103/PhysRevB.52.13815</a></li><li>C. Hennig, Evidence for double-electron excitations in the L3-edge x-ray absorption spectra of actinides, Phys. Rev. B 75, 035120 (2007). <a href="https://doi.org/10.1103/PhysRevB.75.035120">doi:10.1103/PhysRevB.75.035120</a></li><li>C. Hennig, C. Le Naour, C. Den Auwer, Double photoexcitation involving 2p and 4f electrons in L3-edge x-ray absorption spectra of protactinium, Phys. Rev. B 77, 235102 (2008). <a href="https://doi.org/10.1103/PhysRevB.77.235102">doi:10.1103/PhysRevB.77.235102</a></li><li>P. G. Allen, J. J. Bucher, D. K. Shuh, N. M. Edelstein, T. Reich, Investigation of aquo and chloro complexes of UO₂²⁺, NpO₂⁺, Np⁴⁺, and Pu³⁺ by X-ray absorption fine structure spectroscopy, Inorg. Chem. 36, 4676–4683 (1997). <a href="https://escholarship.org/uc/item/1c66830h">eScholarship</a></li><li>E. A. Hudson, P. G. Allen, L. J. Terminello, M. A. Denecke, T. Reich, Polarized x-ray-absorption spectroscopy of the uranyl ion: comparison of experiment and theory, Phys. Rev. B 54, 156–165 (1996). <a href="https://doi.org/10.1103/PhysRevB.54.156">doi:10.1103/PhysRevB.54.156</a></li><li>C. Den Auwer et al., Combining theoretical chemistry and XANES multi-edge experiments to probe actinide valence states, C. R. Chim. 10, 859–871 (2007). <a href="https://doi.org/10.1016/j.crci.2006.12.012">doi:10.1016/j.crci.2006.12.012</a></li><li>NWChem documentation, CIS, TDHF, TDDFT (restricted excitation window via ecut). <a href="https://nwchemgit.github.io/Excited-State-Calculations.html">nwchemgit.github.io</a></li><li>ORCA 6 manual, Excited states via RPA, CIS, TD-DFT and SF-TDA, and Excited states calculations (X-ray absorption). <a href="https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/tddft.html">faccts.de</a></li><li>L. Konecny, J. Vicha, S. Komorovsky, K. Ruud, M. Repisky, Accurate X-ray absorption spectra near L- and M-edges from relativistic four-component damped response time-dependent density functional theory, Inorg. Chem. 61, 830–846 (2022). <a href="https://doi.org/10.1021/acs.inorgchem.1c02412">doi:10.1021/acs.inorgchem.1c02412</a></li><li>L. Konecny, S. Komorovsky, J. Vicha, K. Ruud, M. Repisky, Exact two-component TDDFT with simple two-electron picture-change corrections: X-ray absorption spectra near L- and M-edges of four-component quality at two-component cost, J. Phys. Chem. A 127, 1360–1376 (2023). <a href="https://doi.org/10.1021/acs.jpca.2c08307">doi:10.1021/acs.jpca.2c08307</a></li><li>M. O. Krause, J. H. Oliver, Natural widths of atomic K and L levels, Kα X-ray lines and several KLL Auger lines, J. Phys. Chem. Ref. Data 8, 329 (1979). <a href="https://doi.org/10.1063/1.555595">doi:10.1063/1.555595</a></li><li>J. Kolorenč, K. O. Kvashnina, Theoretical modelling of high-resolution X-ray absorption spectra at uranium M4 edge, arXiv:2010.04410. <a href="https://arxiv.org/abs/2010.04410">arxiv.org/abs/2010.04410</a></li><li>A. L. Ankudinov, B. Ravel, J. J. Rehr, S. D. Conradson, Real-space multiple-scattering calculation and interpretation of x-ray-absorption near-edge structure, Phys. Rev. B 58, 7565–7576 (1998). <a href="https://doi.org/10.1103/PhysRevB.58.7565">doi:10.1103/PhysRevB.58.7565</a></li><li>Y. Joly, X-ray absorption near-edge structure calculations beyond the muffin-tin approximation, Phys. Rev. B 63, 125120 (2001). <a href="https://doi.org/10.1103/PhysRevB.63.125120">doi:10.1103/PhysRevB.63.125120</a></li><li>K. O. Kvashnina, S. M. Butorin, High-energy resolution X-ray spectroscopy at actinide M4,5 and ligand K edges: what we know, what we want to know, and what we can know, Chem. Commun. 58, 327–342 (2022). <a href="https://doi.org/10.1039/d1cc04851a">doi:10.1039/d1cc04851a</a></li><li>D.-C. Sergentu, J. Autschbach, X-ray absorption spectra of f-element complexes: insight from relativistic multiconfigurational wavefunction theory, Dalton Trans. 51, 1754–1764 (2022). <a href="https://doi.org/10.1039/D1DT04075H">doi:10.1039/D1DT04075H</a></li><li>R. Polly, B. Schacherl, J. Rothe, T. Vitova, Relativistic multiconfigurational ab initio calculation of uranyl 3d4f resonant inelastic X-ray scattering, Inorg. Chem. (2021). <a href="https://doi.org/10.1021/acs.inorgchem.1c02364">doi:10.1021/acs.inorgchem.1c02364</a></li><li>K. Stanistreet-Welsh, A. Kerridge, Bounding [AnO₂]²⁺ (An = U, Np) covalency by simulated O K-edge and An M-edge X-ray absorption near-edge spectroscopy, Phys. Chem. Chem. Phys. 25, 23753–23760 (2023). <a href="https://doi.org/10.1039/D3CP03149G">doi:10.1039/D3CP03149G</a></li></ol>'},
+{id:"Clock Transitions",img:"images/blog/placeholder.svg",date:"coming soon",
+ title:"Clock transitions for spin qubits - Towards higher coherence",
+ sub:"Electronic transitions between excited states spaced by the crystal field",
+ tags:["lanthanides","spin-qubits","quantum-states"],toc:true,
  body:'<p class="ph">Draft in progress. Full text coming soon.</p><h2>Overview</h2><p class="ph">To be written.</p>'}
 ];
