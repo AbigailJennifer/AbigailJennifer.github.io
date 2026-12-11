@@ -576,7 +576,7 @@ end`,'ORCA input')+
  '<p>Relativistic methods are commonly available in almost all quantum chemistry packages, and these relativity-based keywords can convert a qualitatively incorrect description into a quantitatively useful one. It is always important to keep in mind the cost of such calculations based on the relativistic model used and the size of the system handled.</p>'},
 
 {id:"actinide-l3-xanes",img:"images/blog/xanes.png",date:"2026-11-28",
- title:"Why Actinide L3-Edge XANES Is Beyond Today’s Quantum Chemistry Codes?",
+ title:"Why Actinide L3-Edge XANES is Beyond Today’s Quantum Chemistry Codes?",
  sub:"What the uranium L3 edge measures, how its transitions split by symmetry, how far NWChem, ORCA and OpenMolcas get with uranyl",
  tags:["actinides","xas","l-edge","spectroscopy","multireference","computational-chemistry","orca","nwchem","openmolcas"],toc:true,
  body:
