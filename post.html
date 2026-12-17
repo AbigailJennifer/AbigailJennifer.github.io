@@ -38,7 +38,7 @@
     var p = posts.filter(function (x) { return x.id === id; })[0];
     holder.innerHTML = ''; if (!id || !p || !p.date) return;
     var box = document.createElement('div'); holder.appendChild(box);
-    if (!mod) mod = import('./comments.js');
+    if (!mod) mod = import('./comments.js?v=2');
     mod.then(function (m) { return m.mountComments(box, id); }).catch(function (e) {
       console.error('Comments:', e);
       box.innerHTML = '<div style="margin-top:40px;padding:14px 18px;border:1px dashed #c2410c;border-radius:12px;color:#c2410c;font:600 15px sans-serif">The comment box could not be loaded (' + String(e && e.message || e).replace(/</g, '&lt;') + '). Check that comments.js is uploaded next to post.html.</div>';
