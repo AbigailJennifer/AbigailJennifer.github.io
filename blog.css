@@ -98,3 +98,6 @@ a.chip small{font-size:11px;opacity:.75;margin-left:4px}
 /* Relativistic Effects (21 Nov) banner only: same box as the Symmetry banner (8:3),
    with the whole image fitted into it. */
 img[src$="relativistic.png"]{aspect-ratio:8/3;height:auto;object-fit:fill}
+/* All banners (post cards, full post, 'more posts' row): one fixed 8:3 box, the same as the
+   Symmetry (14 Nov) banner. Any image is fitted whole into it, never cropped. */
+.pcard>img,.banner,.mcard img{width:100%;height:auto;aspect-ratio:8/3;object-fit:fill}
